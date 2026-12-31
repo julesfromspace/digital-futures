@@ -89,7 +89,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 /* projects: four columns of squares, a featured project takes two */
 .projects { padding: clamp(80px, 13vh, 160px) 0 clamp(40px, 6vh, 80px); }
 .projects h2 { padding: 0 var(--gut); }
-.list { --gap: 10px; list-style: none; padding: 0; margin: var(--title-gap) 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 100px var(--gap); align-items: start; }
+.list { --gap: 10px; list-style: none; padding: 0; margin: var(--title-gap) var(--gut) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 100px var(--gap); align-items: start; }
 .list .featured { grid-column: span 2; }
 .list .low { margin-top: calc(100% + var(--gap)); } /* one square and one gap down */
 .list a { display: block; text-decoration: none; }
