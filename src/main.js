@@ -40,7 +40,7 @@ const paintText = (p, settle) => {
   words.forEach((w, i) => { w.style.opacity = span(show, (i / words.length) * 0.75, (i / words.length) * 0.75 + 0.25); });
 };
 
-createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], button: meet, reduced }).then((stage) => {
+const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], button: meet, reduced }).then((stage) => {
   let on = false, last = 0;
   const loop = (now) => {
     if (!on) return;
@@ -54,12 +54,44 @@ createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children
     if (on && !was) { last = performance.now(); requestAnimationFrame(loop); }
   }).observe($('.stage-pin'));
   window.__stage = stage;
+  return stage;
 }).catch((err) => {
   // no WebGL: keep the words, drop the show
   console.warn('Stage unavailable', err);
   document.documentElement.classList.add('no-gl');
   words.forEach((w) => (w.style.opacity = 1));
 });
+
+/* The button plays the supernova and lands on the projects behind it.
+   Scrolling, swiping or Escape before the peak hands control back. */
+const target = $('#projects');
+meet.addEventListener('click', async (ev) => {
+  if (reduced || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+  ev.preventDefault();
+  const stage = await ready;
+  const land = (behavior) => {
+    // first the history entry, so that Back returns to where the button was
+    if (location.hash !== '#projects') history.pushState(null, '', '#projects');
+    target.scrollIntoView({ behavior });
+    target.focus({ preventScroll: true });
+  };
+  if (!stage) return land('smooth');
+  stage.play({
+    onPeak() {
+      $('.stage').classList.add('over');
+      target.classList.add('arriving');
+      land('instant');
+    },
+    onEnd() {
+      $('.stage').classList.remove('over');
+      target.classList.remove('arriving');
+    },
+  });
+});
+const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Escape'];
+for (const type of ['wheel', 'touchmove', 'keydown']) {
+  addEventListener(type, (ev) => { if (type !== 'keydown' || scrollKeys.includes(ev.key)) window.__stage?.stop(); }, { passive: true });
+}
 
 /* ---- focus ---- */
 const focus = createPlusCanvas($('#focus-canvas'), [machine, person, creature], { cell: innerWidth < 760 ? 5 : 7, reduced });

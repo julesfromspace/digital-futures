@@ -123,6 +123,32 @@ export async function createStage({ canvas, section, text, button, reduced }) {
   }
 
   const S = { p: 0, target: 0, burst: 0, intro: 0, mouseOn: 0 };
+
+  /* The same story without scrolling, started by the button: the fingers meet, the supernova
+     fills the page (`peak`: time to swap what lies behind it), then it clears from the centre. */
+  const SHOW = { approach: 1.5, peak: 0.36, rise: 0.36, fall: 0.4 }; // seconds, burst level, burst per second
+  let show = null;
+  const play = (cues) => {
+    if (reduced || show || S.burst > 0) return false;
+    show = { t: 0, from: S.p, peaked: false, ...cues };
+    return true;
+  };
+  const stop = () => { if (show && !show.peaked) show = null; }; // the scroll position takes over again
+  const runShow = (dt) => {
+    show.t += dt;
+    const a = Math.min(1, show.t / SHOW.approach);
+    S.p = show.from + (CUES.touch - show.from) * a * a * (3 - 2 * a);
+    if (a < 1) return;
+    S.burst = Math.min(1, S.burst + dt * (show.peaked ? SHOW.fall : SHOW.rise));
+    if (!show.peaked && S.burst >= SHOW.peak) { show.peaked = true; show.onPeak(); }
+    canvas.style.opacity = 1 - span(S.burst, 0.72, 1);
+    if (S.burst >= 1) {
+      show.onEnd();
+      show = null;
+      canvas.style.opacity = '';
+      S.p = progress();
+    }
+  };
   const progress = () => {
     const r = section.getBoundingClientRect();
     return clamp01(-r.top / Math.max(1, r.height - innerHeight));
@@ -134,14 +160,16 @@ export async function createStage({ canvas, section, text, button, reduced }) {
   const frame = (now, dt) => {
     const time = now / 1000;
     S.target = progress();
-    S.p += (S.target - S.p) * (reduced ? 1 : 1 - Math.exp(-dt * 9));
+    if (show) runShow(dt);
+    else S.p += (S.target - S.p) * (reduced ? 1 : 1 - Math.exp(-dt * 9));
     const p = S.p;
 
     /* The explosion plays itself once the fingers touch; scrolling carries it on. */
     const scrub = span(p, CUES.touch, CUES.novaEnd);
     const touched = p >= CUES.touch - 0.002;
     const goal = touched ? Math.max(0.42, scrub) : 0;
-    if (reduced) S.burst = touched ? 0.99 : 0; // no explosion, the bloom is simply there
+    if (show) { /* runs on its own clock */ }
+    else if (reduced) S.burst = touched ? 0.99 : 0; // no explosion, the bloom is simply there
     else if (goal > S.burst) S.burst = Math.min(goal, S.burst + dt * (S.burst < 0.42 ? 0.36 : 1.4));
     else S.burst = Math.max(goal, S.burst - dt * 0.9);
     const e = S.burst;
@@ -216,5 +244,5 @@ export async function createStage({ canvas, section, text, button, reduced }) {
     return { p, e, settle };
   };
 
-  return { frame, renderer, state: S };
+  return { frame, play, stop, renderer, state: S };
 }
