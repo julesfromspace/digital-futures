@@ -75,7 +75,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .lead h2 .w { display: inline-block; opacity: 0; }
 
 /* focus */
-.focus { padding: clamp(96px, 15vh, 180px) var(--gut) clamp(60px, 10vh, 120px); }
+.focus { padding: clamp(96px, 15vh, 180px) var(--gut) 0; }
 .focus > h2 { max-width: 12em; }
 .focus-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 112px); }
 .focus-art { position: sticky; top: 12vh; height: 76vh; align-self: start; }
@@ -113,10 +113,10 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 
 /* info page */
 .info { padding: clamp(120px, 20vh, 200px) 0 clamp(80px, 13vh, 160px); }
-.info-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: 0 var(--gut); }
-.info h1 { grid-column: 1 / -1; margin-bottom: clamp(48px, 11vh, 120px); font-size: var(--display); }
-.info-top p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
-.info-top .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
+.info h1 { margin: 0 var(--gut); font-size: var(--display); }
+.about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the portraits */
+.about p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
+.about .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
 .people { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 6vw, 112px); margin: 0 var(--gut); }
 .portrait { position: relative; width: min(100%, 480px); aspect-ratio: 4 / 5; margin-bottom: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
 .portrait img, .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -143,8 +143,8 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
   .meta { column-gap: 10px; padding-right: 0; }
   .pubs a { grid-template-columns: 1fr; }
   .meet { width: min-content; white-space: normal; text-align: center; }
-  .info-top, .people { grid-template-columns: 1fr; }
-  .info-top .statement { margin-bottom: 28px; }
+  .about, .people { grid-template-columns: 1fr; }
+  .about .statement { margin-bottom: 28px; }
   .nav { padding: 12px 14px 12px var(--gut); }
   .brand { margin-left: -10px; padding: 8px 10px; }
   .brand span { display: none; }
