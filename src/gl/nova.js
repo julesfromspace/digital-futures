@@ -4,7 +4,7 @@ import { PALETTE_GLSL } from './palette.js';
 const common = { glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending,
   blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
-export function createNova(flowerTex) {
+export function createNova() {
   const shared = {
     uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uTime: { value: 0 },
     uContact: { value: new THREE.Vector2() }, uE: { value: 0 }, uSpark: { value: 0 }, uGap: { value: 100 },
@@ -129,26 +129,21 @@ export function createNova(flowerTex) {
   }));
   lattice.frustumCulled = false;
 
-  /* ---- particles: debris that later settles into the bloom ---- */
-  const MAX_CELLS = 22000, EXTRA = 9000, N = MAX_CELLS + EXTRA;
+  /* ---- particles: debris ---- */
+  const N = 31000;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
-  const pUni = {
-    ...shared, uFlower: { value: flowerTex }, uFGrid: { value: new THREE.Vector2(120, 90) }, uFOrigin: { value: new THREE.Vector2() },
-    uFCell: { value: 8 }, uSettle: { value: 0 }, uCells: { value: MAX_CELLS }, uMouse: { value: new THREE.Vector3(-999, -999, 0) },
-  };
   const particles = new THREE.Points(geo, new THREE.RawShaderMaterial({
-    ...common, uniforms: pUni,
+    ...common, uniforms: shared,
     vertexShader: /* glsl */ `
       precision highp float; precision highp int;
-      uniform sampler2D uFlower; uniform vec2 uRes, uContact, uFGrid, uFOrigin; uniform vec3 uMouse;
-      uniform float uDpr, uTime, uE, uFCell, uSettle, uQ; uniform int uCells;
-      out vec4 vC; flat out float vPlus;
+      uniform vec2 uRes, uContact; uniform float uDpr, uTime, uE, uQ;
+      out vec4 vC;
       ${PALETTE_GLSL}
       void main(){
-        int id = gl_VertexID; float fid = float(id);
-        gl_Position = vec4(3., 3., 0., 1.); gl_PointSize = 0.; vC = vec4(0.); vPlus = 0.;
+        float fid = float(gl_VertexID);
+        gl_Position = vec4(3., 3., 0., 1.); gl_PointSize = 0.; vC = vec4(0.);
         if (uE <= 0.) return;
         vec4 s = vec4(h11(fid + .13), h11(fid * 1.31 + 7.), h11(fid * .73 + 19.), h11(fid * 2.17 + 31.));
 
@@ -171,50 +166,19 @@ export function createNova(flowerTex) {
         float tw = .55 + .45 * step(.3, h11(fid + floor(uTime * 7.)));
         float alB = smoothstep(0., .02, uE - .04 * s.x) * tw * life * step(mix(.25, .68, smoothstep(.1, .4, uE)), h11(fid + 77.));
 
-        // bloom: one plus sign per texel
-        bool cell = id < uCells;
-        vec2 g = vec2(0.); vec3 fc = vec3(0.); float lum = 0.;
-        if (cell) {
-          float w = uFGrid.x; g = vec2(mod(fid, w), floor(fid / w));
-          if (g.y < uFGrid.y) { fc = textureLod(uFlower, (g + .5) / uFGrid, 0.).rgb; lum = max(fc.r, max(fc.g, fc.b)); }
-        }
-        float st = h21(g * .37 + 2.) * .45;
-        float m = smoothstep(0., 1., clamp((uSettle * 1.45 - st) / 1., 0., 1.));
-        if (!cell || lum < .055) {
-          alB *= 1. - smoothstep(.05, .75, uSettle * 1.2 - s.z * .3);
-          vC = vec4(colB, 1.) * alB;
-          if (alB < .01) return;
-          gl_Position = vec4(burst / uRes * 2. - 1., 0., 1.);
-          gl_PointSize = sizeB * uDpr * 1.;
-          return;
-        }
-        vec2 target = uFOrigin + (g + .5) * uFCell;
-        vec2 dm = target - uMouse.xy; float push = uMouse.z * smoothstep(120., 0., length(dm));
-        target += normalize(dm + .01) * push * push * 22.;
-        float tk = step(.985, h21(g + floor(uTime * 2.5 + h21(g) * 5.)));
-        float sizeF = uFCell * mix(.34, 1.06, smoothstep(.04, .72, lum)) * (1. + tk * .35);
-        vec3 colF = fc / max(lum, .001) * mix(.35, 1.05, smoothstep(.03, .8, lum));
-        colF = mix(colF, vec3(1.), tk * .7 + push * .4);
-        vec2 p = mix(burst, target, m);
-        p += vec2(-(target - burst).y, (target - burst).x) * .18 * sin(m * 3.14159) * (s.z - .5);
-        if (m < .985) p = (floor(p / 3.) + .5) * 3.;
-        vPlus = step(.72, m);
-        vC = vec4(min(mix(colB, colF, m), 1.), 1.) * mix(alB, 1., m);
-        gl_Position = vec4(p / uRes * 2. - 1., 0., 1.);
-        gl_PointSize = max(mix(sizeB, sizeF, m) * uDpr, 1.);
+        vC = vec4(colB, 1.) * alB;
+        if (alB < .01) return;
+        gl_Position = vec4(burst / uRes * 2. - 1., 0., 1.);
+        gl_PointSize = sizeB * uDpr;
       }`,
     fragmentShader: /* glsl */ `
-      precision highp float; in vec4 vC; flat in float vPlus; out vec4 o;
-      void main(){
-        vec2 q = abs(gl_PointCoord - .5);
-        if (vPlus > .5 && min(q.x, q.y) > .17) discard;
-        o = vC;
-      }`,
+      precision highp float; in vec4 vC; out vec4 o;
+      void main(){ o = vC; }`,
   }));
   particles.frustumCulled = false;
 
   return {
-    lattice, particles, shared, pUni,
+    lattice, particles, shared,
     solve(renderer) {
       renderer.setRenderTarget(fieldRT);
       renderer.render(fieldScene, fieldCam);
@@ -225,17 +189,7 @@ export function createNova(flowerTex) {
       shared.uDpr.value = dpr;
       shared.uQ.value = w < 700 ? 5 : 6;
       fieldRT.setSize(Math.ceil(w / shared.uQ.value) + 1, Math.ceil(h / shared.uQ.value) + 1);
-      const cell = w < 700 ? 5 : Math.max(6.5, Math.min(8.5, w / 190));
-      const fh = h * (w < 700 ? 0.62 : 0.86);
-      const fw = Math.min(w * 1.0, fh * 1.45);
-      let cols = Math.floor(fw / cell), rows = Math.floor(fh / cell);
-      while (cols * rows > MAX_CELLS) { cols = Math.floor(cols * 0.95); rows = Math.floor(rows * 0.95); }
-      pUni.uFGrid.value.set(cols, rows);
-      pUni.uFCell.value = cell;
-      pUni.uFOrigin.value.set(Math.round((w - cols * cell) / 2), Math.round(h - rows * cell));
-      pUni.uCells.value = Math.min(MAX_CELLS, cols * rows);
-      geo.setDrawRange(0, w < 700 ? cols * rows + 3000 : N);
-      return { cols, rows };
+      geo.setDrawRange(0, w < 700 ? 11000 : N);
     },
   };
 }
