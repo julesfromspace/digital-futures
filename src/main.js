@@ -93,11 +93,9 @@ for (const type of ['wheel', 'touchmove', 'keydown']) {
   addEventListener(type, (ev) => { if (type !== 'keydown' || scrollKeys.includes(ev.key)) window.__stage?.stop(); }, { passive: true });
 }
 
-/* ---- projects: a reel, one entry in focus at a time ---- */
+/* ---- projects: a grid of squares, featured ones twice as wide ---- */
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const list = $('#project-list'), dots = $('.dots');
-const dotBox = el('div'); dots.append(dotBox);
-const cards = projects.map((p) => {
+const tiles = projects.map((p) => {
   const shot = el('div', { className: 'shot' });
   const cv = p.image ? el('img', { src: p.image, alt: '', loading: 'lazy' }) : el('canvas');
   shot.append(cv);
@@ -106,29 +104,31 @@ const cards = projects.map((p) => {
   meta.append(el('span', { className: 't', textContent: p.text }), el('span', { className: 'n', textContent: p.by }), el('span', { className: 'n', textContent: p.year }));
   const a = el('a', { href: p.href }, shot, meta);
   if (p.href === '#') a.addEventListener('click', (e) => e.preventDefault());
-  list.append(el('li', {}, a));
-  if (!p.image) createPlusCanvas(cv, [motifs[p.scene]], { cell: innerWidth < 760 ? 5 : 7, reduced });
-  dotBox.append(el('i'));
-  return a;
+  const li = el('li', { className: p.featured ? 'featured' : '' }, a);
+  $('#project-list').append(li);
+  if (!p.image) createPlusCanvas(cv, [motifs[p.scene]], { cell: (w) => Math.max(3, Math.round(w / 84)), reduced });
+  return li;
 });
-let queued = false;
-const reel = () => {
-  queued = false;
-  const mid = innerHeight / 2;
-  let best = 0, bd = 1e9;
-  cards.forEach((a, i) => {
-    const r = a.parentElement.getBoundingClientRect(), d = (r.top + r.height / 2 - mid) / innerHeight;
-    if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
-    if (Math.abs(d) > 1.3) return;
-    const k = Math.min(1, Math.max(0, Math.abs(d) - 0.08) * 1.35);
-    a.style.transform = reduced ? '' : `rotateX(${(-Math.sign(d) * k * 9).toFixed(2)}deg) scale(${(1 - k * 0.13).toFixed(4)})`;
-    a.style.opacity = 1 - k * 0.45;
-  });
-  [...dotBox.children].forEach((n, i) => n.classList.toggle('on', i === best));
+// CSS grid places the tiles; this only finds out which ones share a row, to stagger the small ones.
+const narrow = matchMedia('(max-width: 760px)');
+const stagger = () => {
+  const cols = narrow.matches ? 2 : 4, rows = [];
+  let free = 0, side = 0;
+  for (const li of tiles) {
+    const span = li.classList.contains('featured') ? 2 : 1;
+    if (span > free) { rows.push([]); free = cols; }
+    rows.at(-1).push(li); free -= span;
+  }
+  for (const row of rows) {
+    const small = row.filter((li) => !li.classList.contains('featured')), beside = small.length < row.length;
+    small.forEach((li, i) => {
+      li.classList.toggle('low', beside && i === (small.length < 2 || small[0] !== row[0] ? 0 : 1)); // level with the foot of the featured image
+      li.classList.toggle('right', cols === 2 && row.length === 1 && side++ % 2 === 1); // alone in a row on phones: left, right, left
+    });
+  }
 };
-addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(reel); } }, { passive: true });
-addEventListener('resize', reel);
-reel();
+narrow.addEventListener('change', stagger);
+stagger();
 
 /* ---- publications ---- */
 $('#pubs').append(...publications.map((p) => el('li', {}, el('a', { href: p.href }, el('time', { textContent: p.year }), el('b', { textContent: p.title }), el('span', { textContent: p.text })))));

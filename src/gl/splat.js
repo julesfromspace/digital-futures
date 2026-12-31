@@ -204,7 +204,9 @@ export function creature(b, t, m) {
 
 /* ---------- renderer ---------- */
 
-export function createPlusCanvas(canvas, scenes, { cell = 7, fps = 30, reduced = false } = {}) {
+// cell: size of one plus sign in px, or a function that derives it from the width of the canvas
+export function createPlusCanvas(canvas, scenes, { cell: size = 7, fps = 30, reduced = false } = {}) {
+  let cell = 7;
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, A, B;
   let cur = 0, prev = 0, tr = 1, last = 0, visible = false, tm = 3;
@@ -214,6 +216,7 @@ export function createPlusCanvas(canvas, scenes, { cell = 7, fps = 30, reduced =
     if (!r.width) return;
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
+    cell = typeof size === 'function' ? size(W) : size;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     cols = Math.floor(W / cell); rows = Math.floor(H / cell);
     A = new Buf(cols, rows); B = new Buf(cols, rows);

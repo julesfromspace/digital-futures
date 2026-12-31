@@ -16,7 +16,6 @@
   --display: clamp(2.6rem, min(5.6vw, 13.5vh), 5.75rem);
   --h2: clamp(2.25rem, 4.2vw, 4.25rem);
   --title-gap: clamp(80px, 17vh, 184px); /* below "Selected projects" and "Research & Publications" */
-  --card-pad: clamp(20px, 3.4vh, 38px);
   --fade: linear-gradient(#000 35%, transparent); /* below the nav and on the footer illustration */
   color-scheme: dark;
 }
@@ -87,25 +86,22 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .focus-text h3 { font-size: clamp(1.6rem, 2.3vw, 2.35rem); letter-spacing: -.025em; line-height: 1.15; }
 .focus-text p { margin-top: 16px; color: var(--gray); max-width: 30em; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 
-/* projects: one centred column, the entry in the middle of the screen comes forward */
+/* projects: four columns of squares, a featured project takes two */
 .projects { padding: clamp(80px, 13vh, 160px) 0 clamp(40px, 6vh, 80px); }
 .projects h2 { padding: 0 var(--gut); }
-.reel { position: relative; }
-.list { list-style: none; padding: 0; margin: calc(var(--title-gap) - var(--card-pad)) auto 0; width: min(88vw, 800px); perspective: 1400px; }
-.list li { padding: var(--card-pad) 0; }
-.list a { display: block; text-decoration: none; will-change: transform; transform-origin: 50% 50%; }
-.shot { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #0c0c0c; }
+.list { --gap: 10px; list-style: none; padding: 0; margin: var(--title-gap) 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 100px var(--gap); align-items: start; }
+.list .featured { grid-column: span 2; }
+.list .low { margin-top: calc(100% + var(--gap)); } /* one square and one gap down */
+.list a { display: block; text-decoration: none; }
+.shot { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: #0c0c0c; }
 .shot canvas, .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.meta { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 4px 0; font-size: clamp(1.0625rem, 1rem + .25vw, 1.1875rem); letter-spacing: -.01em; color: var(--gray); }
-.meta b { font-weight: 400; color: #fff; font-size: clamp(1.5rem, 2.1vw, 2rem); line-height: 1.15; letter-spacing: -.025em; }
-.meta svg { justify-self: end; width: 15px; height: 15px; margin-top: 9px; stroke: var(--gray); fill: none; stroke-width: 1.4; transition: transform .2s, stroke .2s; }
-.meta .t { grid-column: 1 / -1; }
+.meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 12px 12px 0 0; letter-spacing: -.01em; color: var(--gray); }
+.meta b { font-weight: 400; color: #fff; font-size: clamp(1.125rem, .9rem + .6vw, 1.5rem); line-height: 1.15; letter-spacing: -.02em; }
+.meta svg { width: 13px; height: 13px; margin-top: 5px; stroke: var(--gray); fill: none; stroke-width: 1.4; transition: transform .2s, stroke .2s; }
+.meta .t { grid-column: 1 / -1; max-width: 28em; text-wrap: pretty; }
+.meta .n { margin-top: 6px; }
 .meta .n, .pubs time { font-family: var(--bit); font-size: 1.5rem; line-height: 1; letter-spacing: 0; }
 .list a:hover svg, .list a:focus-visible svg { transform: translate(3px, -3px); stroke: #fff; }
-.dots { position: absolute; inset: 0 auto 0 var(--gut); width: 6px; pointer-events: none; }
-.dots div { position: sticky; top: 50vh; display: grid; gap: 14px; padding: 20vh 0 40vh; }
-.dots i { width: 5px; height: 5px; background: #555; transition: height .3s, background-color .3s; }
-.dots i.on { height: 25px; background: #fff; }
 
 /* research */
 .research { padding: clamp(80px, 13vh, 160px) var(--gut); }
@@ -142,7 +138,9 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .foot a:hover { color: #fff; text-decoration-color: currentColor; }
 
 @media (max-width: 760px) {
-  .dots { display: none; }
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
+  .list .right { grid-column: 2; }
+  .meta { column-gap: 10px; padding-right: 0; }
   .pubs a { grid-template-columns: 1fr; }
   .meet { width: min-content; white-space: normal; text-align: center; }
   .info-top, .people { grid-template-columns: 1fr; }

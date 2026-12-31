@@ -4,11 +4,13 @@
 // so these five titles and descriptions are invented samples.
 // Replace them, and set `image` to a file in /public to swap the pixel illustration for a real picture.
 // scene: hedge | knit | sleeve | chair | river
+// featured: true shows the project in the large size. A row has four columns: large takes two, small takes one.
+// Images are shown square.
 export const projects = [
   { title: 'River Minutes', text: 'The Pegnitz, transcribed as the minutes of a very long meeting', by: 'Student name', year: '2026', href: '#', scene: 'river' },
-  { title: 'Soft Weights', text: 'A knitted neural network you can unpick by hand', by: 'Student name', year: '2026', href: '#', scene: 'knit' },
+  { title: 'Soft Weights', text: 'A knitted neural network you can unpick by hand', by: 'Student name', year: '2026', href: '#', scene: 'knit', featured: true },
   { title: 'Superposed', text: 'A chair drawn in every state it could have had', by: 'Student name', year: '2026', href: '#', scene: 'chair' },
-  { title: 'Second Sleeve', text: 'A garment that repeats the last gesture someone made to you', by: 'Student name', year: '2025', href: '#', scene: 'sleeve' },
+  { title: 'Second Sleeve', text: 'A garment that repeats the last gesture someone made to you', by: 'Student name', year: '2025', href: '#', scene: 'sleeve', featured: true },
   { title: 'Hedge Vote', text: 'A planning tool that gives a hedge a say in its street', by: 'Student name', year: '2025', href: '#', scene: 'hedge' },
 ];
 

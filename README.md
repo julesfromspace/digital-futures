@@ -10,7 +10,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages (`.github/
 
 - `index.html`: all copy of the main page
 - `info/index.html`: the Info page; the professors' photos are in `src/assets/people`, their hover effect in `src/portrait.js`
-- `src/content.js`: projects (placeholders!) and publications
+- `src/content.js`: projects (placeholders!) and publications; `featured: true` shows a project in the large size
 - `fonts/`: PP Mondwest, Px Grotesk and PP Neue Bit, see the README there
 - `src/stage.js`: scroll timing of hands, supernova and bloom (`CUES`)
 - `src/gl/hands.js`: hand poses (`POSES`)
