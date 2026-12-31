@@ -4,12 +4,12 @@
 npm install
 npm run dev        # local preview
 npm run build      # static site in dist/
-npx vite build --mode single   # one self-contained file in dist-single/
 ```
 
 Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
-- `index.html`: all copy
+- `index.html`: all copy of the main page
+- `info/index.html`: the Info page
 - `src/content.js`: projects (placeholders!) and publications
 - `fonts/`: PP Mondwest, Px Grotesk and PP Neue Bit, see the README there
 - `src/stage.js`: scroll timing of hands, supernova and bloom (`CUES`)

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design for Digital Futures, M.A.</title>
-<meta name="claude:search" content="Landing page for the master's programme Design for Digital Futures at TH Nürnberg. A robot hand and a human hand made of code characters approach each other on scroll, touch and set off a pixel supernova that settles into a flower. Below are the programme's three perspectives, a reel of sample student projects, research and publications, and application dates. Black background, pixel illustrations in glitch colours.">
-<meta name="description" content="An English-taught master's programme at Technische Hochschule Nürnberg on artificial intelligence, human-centered and more-than-human design.">
+<meta name="claude:search" content="Landing page for the master's program Design for Digital Futures at TH Nürnberg. A robot hand and a human hand made of code characters approach each other on scroll, touch and set off a pixel supernova that settles into a flower. Below are the program's three perspectives, a reel of sample student projects, research and publications, and application dates. Black background, pixel illustrations in glitch colours.">
+<meta name="description" content="An English-taught master's program at Technische Hochschule Nürnberg on artificial intelligence, human-centered and more-than-human design.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Crect width='5' height='5'/%3E%3Cpath fill='%23E650C8' d='M2 0h1v2h-1z'/%3E%3Cpath fill='%236CDDE6' d='M2 3h1v2h-1z'/%3E%3Cpath fill='%23F2B45E' d='M0 2h2v1h-2z'/%3E%3Cpath fill='%237C90E8' d='M3 2h2v1h-2z'/%3E%3Cpath fill='%23fff' d='M2 2h1v1h-1z'/%3E%3C/svg%3E">
 </head>
@@ -20,6 +20,7 @@
   <nav aria-label="Main">
     <a href="#projects">Projects</a>
     <a href="#research">Research &amp; Publications</a>
+    <a href="info/">Info</a>
   </nav>
 </header>
 
@@ -28,13 +29,14 @@
     <div class="stage-pin">
       <canvas id="stage" aria-hidden="true"></canvas>
       <div class="hero" id="hero">
+        <p class="degree">Master of Arts</p>
         <h1>Design for <i>Digital</i> Futures</h1>
-        <p>The international master’s programme at TH&nbsp;Nürnberg’s Faculty of Design, where human intuition and machine intelligence learn from each other.</p>
-        <a class="btn" href="#projects">See student projects</a>
+        <p>The international master’s program at TH&nbsp;Nürnberg’s Faculty of Design, where human intuition and machine intelligence learn from each other.</p>
       </div>
+      <a class="btn meet" id="meet" href="#projects">See student projects</a>
       <div class="lead" id="lead">
         <h2>We design with <i>machines,</i> for <i>people</i> and for every <i>other</i> living&nbsp;thing.</h2>
-        <p>Four semesters, taught in English. You build technical skills in generative design, CGI and artificial intelligence while working on your own creative projects.</p>
+        <p>Welcome to the portfolio of the Design for Digital Futures program at the Faculty of Design, Technische Hochschule Nürnberg Georg Simon Ohm. What makes this program unique and relevant is the cross-linking of genAI and design&nbsp;+&nbsp;research. This enables our students to expand their role and responsibility as designers towards design&nbsp;&amp;&nbsp;technology, design&nbsp;&amp;&nbsp;society and design&nbsp;&amp;&nbsp;ecology.</p>
       </div>
     </div>
   </section>
@@ -46,15 +48,15 @@
       <div class="focus-text">
         <article data-scene="0">
           <h3>Artificial intelligence</h3>
-          <p>AI is a design material here. You learn creative coding, applied mathematics and machine learning, then use them to generate, prototype and question.</p>
+          <p>Students explore machine learning and generative AI as media for design. Creative coding, applied mathematics and computer science provide the technical foundation.</p>
         </article>
         <article data-scene="1">
           <h3>Human-centered design</h3>
-          <p>Every system ends at a person. Applied design research gives you the methods to observe, listen and test before you decide what a technology should do.</p>
+          <p>Applied design research provides the methods to observe, analyze and evaluate. Students examine the societal and communicative impact of their work and base design decisions on evidence.</p>
         </article>
         <article data-scene="2">
           <h3>More-than-human design</h3>
-          <p>Animals, plants and landscapes live with our designs too. We borrow algorithms from biology and physics, and look for ways to give other species a say.</p>
+          <p>The program regards animals, plants and ecosystems as part of every design context. Principles from biology and physics inform approaches that respond to the complexity of the natural world.</p>
         </article>
       </div>
     </div>
@@ -62,7 +64,6 @@
 
   <section class="projects" id="projects" aria-labelledby="projects-h">
     <h2 id="projects-h">Selected <i>projects</i></h2>
-    <p class="note" id="sample-note" hidden>Sample entries, shown until real student projects are added.</p>
     <div class="reel">
       <div class="dots" aria-hidden="true"></div>
       <ol class="list" id="project-list"></ol>
@@ -70,21 +71,8 @@
   </section>
 
   <section class="research" id="research" aria-labelledby="research-h">
-    <h2 id="research-h">Research <i>&amp;</i> publications</h2>
-    <div class="research-grid">
-      <div class="people">
-        <p>Design research runs through the whole programme, from the first semester to your thesis.</p>
-        <article>
-          <h3>Prof. Moritz Schwind</h3>
-          <p>Computational Design, head of programme. Works on generative design with methods from biology, physics and mathematics, and on machine learning tools for designers.</p>
-        </article>
-        <article>
-          <h3>Prof. Dr. Michaela Honauer</h3>
-          <p>Design Research. Works on interactive costumes, e&#8209;textiles and wearables, and on research through design.</p>
-        </article>
-      </div>
-      <ul class="pubs" id="pubs"></ul>
-    </div>
+    <h2 id="research-h">Research <i>&amp;</i> Publications</h2>
+    <ul class="pubs" id="pubs"></ul>
   </section>
 
   <section class="apply" id="apply" aria-labelledby="apply-h">

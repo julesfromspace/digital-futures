@@ -1,10 +1,9 @@
 /* Editable content for the two lists. Everything else is plain text in index.html. */
 
-// PLACEHOLDERS. The programme does not publish individual student projects yet,
+// PLACEHOLDERS. The program does not publish individual student projects yet,
 // so these five titles and descriptions are invented samples.
 // Replace them, and set `image` to a file in /public to swap the pixel illustration for a real picture.
 // scene: hedge | knit | sleeve | chair | river
-export const projectsAreSamples = true; // set to false to remove the note under the headline
 export const projects = [
   { title: 'River Minutes', text: 'The Pegnitz, transcribed as the minutes of a very long meeting', by: 'Student name', year: '2026', href: '#', scene: 'river' },
   { title: 'Soft Weights', text: 'A knitted neural network you can unpick by hand', by: 'Student name', year: '2026', href: '#', scene: 'knit' },

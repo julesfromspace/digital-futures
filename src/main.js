@@ -3,13 +3,13 @@ import { createStage, span, CUES } from './stage.js';
 import { createForest } from './gl/forest.js';
 import { createPlusCanvas, machine, person, creature } from './gl/splat.js';
 import { motifs } from './gl/motifs.js';
-import { projects, projectsAreSamples, publications } from './content.js';
+import { projects, publications } from './content.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---- stage: hands, supernova, bloom ---- */
-const hero = $('#hero'), lead = $('#lead');
+const hero = $('#hero'), lead = $('#lead'), meet = $('#meet');
 const words = [];
 (function splitLead() {
   // wrap each word so the sentence can resolve word by word; the text itself stays intact
@@ -31,12 +31,16 @@ const paintText = (p, settle) => {
   const out = span(p, ...CUES.hero);
   hero.style.opacity = 1 - out;
   hero.style.visibility = out >= 1 ? 'hidden' : 'visible';
+  // the button between the fingers makes room as soon as they start to move
+  const gone = span(p, ...CUES.meet);
+  meet.style.opacity = 1 - gone;
+  meet.style.visibility = gone >= 1 ? 'hidden' : 'visible';
   const show = span(p, ...CUES.lead) * (settle > 0 ? 1 : 0);
   lead.style.visibility = show > 0 ? 'visible' : 'hidden';
   words.forEach((w, i) => { w.style.opacity = span(show, (i / words.length) * 0.75, (i / words.length) * 0.75 + 0.25); });
 };
 
-createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], reduced }).then((stage) => {
+createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], button: meet, reduced }).then((stage) => {
   let on = false, last = 0;
   const loop = (now) => {
     if (!on) return;
@@ -85,7 +89,6 @@ const cards = projects.map((p) => {
   dotBox.append(el('i'));
   return a;
 });
-$('#sample-note').hidden = !projectsAreSamples;
 let queued = false;
 const reel = () => {
   queued = false;

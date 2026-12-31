@@ -1,6 +1,5 @@
 node_modules
 dist
-dist-single
 # supplied desktop font files, not for redistribution
 fonts/originals
 .DS_Store

@@ -9,15 +9,15 @@ export const span = (p, a, b) => clamp01((p - a) / (b - a));
 const ease = (t) => t * t * (3 - 2 * t);
 
 /* Scroll choreography of the sticky stage, in fractions of its travel. */
-export const CUES = { hero: [0.047, 0.16], touch: 0.245, novaEnd: 0.612, settle: [0.4285, 0.704], open: [0.474, 0.911], lead: [0.612, 0.773] };
+export const CUES = { meet: [0.004, 0.04], hero: [0.047, 0.16], touch: 0.245, novaEnd: 0.612, settle: [0.4285, 0.704], open: [0.474, 0.911], lead: [0.612, 0.773] };
 
-/* Where the hands wait before any scrolling. spread: distance to the contact point
-   (1 = far apart, 0 = touching); reach: how far the index fingers are already stretched. */
-const REST = { spread: 0.33, reach: 0.575 };
+/* How the hands wait before any scrolling. turn: how far they are still tilted away;
+   reach: how far the index fingers are already stretched; air: pixels between a fingertip and the button. */
+const REST = { turn: 0.33, reach: 0.575, air: 10 };
 
-/* Upper outline of the waiting robot arm: [distance left of the contact point, height above it],
+/* Upper outline of the waiting robot arm: [distance left of its fingertip, height above it],
    in hand units. Used to keep the hand clear of the hero text. */
-const OUTLINE = [[0.3, 0.05], [0.45, 0.21], [0.8, 0.43], [1, 0.59], [1.5, 0.79], [2, 0.97], [2.6, 1.15], [3.6, 1.42]];
+const OUTLINE = [[-0.05, 0.05], [0.08, 0.21], [0.43, 0.43], [0.63, 0.59], [1.13, 0.79], [1.63, 0.97], [2.23, 1.15], [3.23, 1.42]];
 const outlineAt = (x) => {
   if (x <= OUTLINE[0][0]) return 0;
   const i = OUTLINE.findIndex(([d]) => d >= x);
@@ -26,7 +26,7 @@ const outlineAt = (x) => {
   return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
 };
 
-export async function createStage({ canvas, section, text, reduced }) {
+export async function createStage({ canvas, section, text, button, reduced }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
@@ -65,21 +65,24 @@ export async function createStage({ canvas, section, text, reduced }) {
   out.add(ascii.points, nova.lattice, nova.particles);
   const nullCam = new THREE.Camera();
 
-  let W = 1, H = 1, view = { viewW: 1, viewH: 1 }, k = 200, contact = { x: 0, y: 0 }, drop = 0;
-  /* On short windows the hero text reaches down to the hands: let them wait a little lower. */
-  const clearText = () => {
+  let W = 1, H = 1, view = { viewW: 1, viewH: 1 }, k = 200, contact = { x: 0, y: 0 }, drop = 0, gap = 0;
+  /* The fingertips wait on either side of the button. On short windows the hero text
+     reaches down to the hands, so they wait a little lower and the button follows. */
+  const settleRest = () => {
     const box = canvas.parentElement.getBoundingClientRect();
     const tipY = H - contact.y;
+    gap = button.offsetWidth / 2 + REST.air + 0.075 * k;
     let need = 0;
     for (const node of text) {
       const range = document.createRange();
       range.selectNodeContents(node);
       const t = range.getBoundingClientRect();
       if (!t.width) continue;
-      const above = outlineAt((contact.x - (t.left - box.left)) / k) * k;
+      const above = outlineAt((contact.x - gap - (t.left - box.left)) / k) * k;
       need = Math.max(need, t.bottom - box.top + 14 - (tipY - above));
     }
     drop = Math.min(need, Math.max(0, H - tipY - 0.6 * k)) / k;
+    button.style.top = `${tipY + drop * k}px`;
   };
   const resize = () => {
     const r = canvas.parentElement.getBoundingClientRect();
@@ -98,12 +101,12 @@ export async function createStage({ canvas, section, text, reduced }) {
     contact = { x: W / 2, y: H * (W < 700 ? 0.36 : 0.345) };
     for (const u of [ascii.uniforms, nova.shared]) u.uContact.value.set(contact.x, contact.y);
     ascii.cellUniforms.uDivide.value = contact.x / view.viewW;
-    clearText();
+    settleRest();
   };
   resize();
   new ResizeObserver(resize).observe(canvas.parentElement);
-  const textSize = new ResizeObserver(clearText); // also fires when the fonts arrive
-  for (const node of text) textSize.observe(node);
+  const textSize = new ResizeObserver(settleRest); // also fires when the fonts arrive
+  for (const node of [...text, button]) textSize.observe(node);
 
   /* pointer */
   const mouse = { x: -999, y: -999, on: 0, tx: 0, ty: 0, sx: 0, sy: 0 };
@@ -158,13 +161,13 @@ export async function createStage({ canvas, section, text, reduced }) {
       const approach = a * a * (3 - 2 * a) * 0.55 + a * 0.45;
       const reach = REST.reach + (1 - REST.reach) * ease(span(a, 0, 0.92));
       const idle = 1 - approach;
-      const calm = REST.spread * idle;
+      const calm = REST.turn * idle;
       const breathe = reduced ? 0 : Math.sin(time * 0.9) * idle * 0.6;
       const breathe2 = reduced ? 0 : Math.sin(time * 0.75 + 1.7) * idle * 0.6;
       hands.human.update(reach, breathe2);
       hands.robot.update(reach, breathe);
 
-      const offX = (W < 700 ? W * 0.17 : W * 0.155) * calm;
+      const offX = gap * idle;
       const [cx, cy] = world(contact.x, contact.y);
       const touchPad = 0.012;
       hands.robot.group.position.set(cx - offX / k - touchPad, cy - drop * idle + calm * 0.06 + breathe * 0.018, 0);
