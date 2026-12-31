@@ -1,0 +1,217 @@
+import * as THREE from 'three';
+import { createHands } from './gl/hands.js';
+import { createAscii } from './gl/ascii.js';
+import { createNova } from './gl/nova.js';
+import { createFlower } from './gl/flower.js';
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+export const span = (p, a, b) => clamp01((p - a) / (b - a));
+const ease = (t) => t * t * (3 - 2 * t);
+
+/* Scroll choreography of the sticky stage, in fractions of its travel. */
+export const CUES = { hero: [0.047, 0.16], touch: 0.245, novaEnd: 0.612, settle: [0.4285, 0.704], open: [0.474, 0.911], lead: [0.612, 0.773] };
+
+/* Where the hands wait before any scrolling. spread: distance to the contact point
+   (1 = far apart, 0 = touching); reach: how far the index fingers are already stretched. */
+const REST = { spread: 0.33, reach: 0.575 };
+
+/* Upper outline of the waiting robot arm: [distance left of the contact point, height above it],
+   in hand units. Used to keep the hand clear of the hero text. */
+const OUTLINE = [[0.3, 0.05], [0.45, 0.21], [0.8, 0.43], [1, 0.59], [1.5, 0.79], [2, 0.97], [2.6, 1.15], [3.6, 1.42]];
+const outlineAt = (x) => {
+  if (x <= OUTLINE[0][0]) return 0;
+  const i = OUTLINE.findIndex(([d]) => d >= x);
+  if (i < 0) return OUTLINE.at(-1)[1];
+  const [x0, y0] = OUTLINE[i - 1] ?? [0, 0], [x1, y1] = OUTLINE[i];
+  return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+};
+
+export async function createStage({ canvas, section, text, reduced }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const [hands, ascii] = await Promise.all([createHands(), createAscii(renderer)]);
+  const flower = createFlower();
+  const nova = createNova(flower.texture);
+
+  /* hands scene */
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 50);
+  const D = 9;
+  cam.position.z = D;
+  const key = new THREE.DirectionalLight(0xffffff, 2.9);
+  key.position.set(-1.4, 5.2, 4.6);
+  key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 4, bottom: -4, near: 0.1, far: 16 });
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.002;
+  key.shadow.normalBias = 0.02;
+  const fill = new THREE.DirectionalLight(0xffffff, 0.72);
+  fill.position.set(2, -0.5, 6);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.8);
+  rim.position.set(0, -4, -3);
+  const glowA = new THREE.PointLight(0xe650c8, 0, 3.2, 1.6);
+  const glowB = new THREE.PointLight(0x6cdde6, 0, 3.2, 1.6);
+  scene.add(key, fill, rim, glowA, glowB, hands.human.group, hands.robot.group);
+
+  /* output scene, drawn in css pixels by the shaders themselves */
+  const out = new THREE.Scene();
+  ascii.points.renderOrder = 1;
+  nova.lattice.renderOrder = 2;
+  nova.particles.renderOrder = 3;
+  out.add(ascii.points, nova.lattice, nova.particles);
+  const nullCam = new THREE.Camera();
+
+  let W = 1, H = 1, view = { viewW: 1, viewH: 1 }, k = 200, contact = { x: 0, y: 0 }, drop = 0;
+  /* On short windows the hero text reaches down to the hands: let them wait a little lower. */
+  const clearText = () => {
+    const box = canvas.parentElement.getBoundingClientRect();
+    const tipY = H - contact.y;
+    let need = 0;
+    for (const node of text) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const t = range.getBoundingClientRect();
+      if (!t.width) continue;
+      const above = outlineAt((contact.x - (t.left - box.left)) / k) * k;
+      need = Math.max(need, t.bottom - box.top + 14 - (tipY - above));
+    }
+    drop = Math.min(need, Math.max(0, H - tipY - 0.6 * k)) / k;
+  };
+  const resize = () => {
+    const r = canvas.parentElement.getBoundingClientRect();
+    W = Math.round(r.width);
+    H = Math.round(r.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(W, H, false);
+    view = ascii.resize(W, H, dpr);
+    const f = nova.resize(W, H, dpr);
+    flower.resize(f.cols, f.rows);
+    k = Math.min(Math.max(W * 0.172, 112), H * 0.36);
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(view.viewH / k / 2 / D));
+    cam.aspect = view.viewW / view.viewH;
+    cam.updateProjectionMatrix();
+    contact = { x: W / 2, y: H * (W < 700 ? 0.36 : 0.345) };
+    for (const u of [ascii.uniforms, nova.shared]) u.uContact.value.set(contact.x, contact.y);
+    ascii.cellUniforms.uDivide.value = contact.x / view.viewW;
+    clearText();
+  };
+  resize();
+  new ResizeObserver(resize).observe(canvas.parentElement);
+  const textSize = new ResizeObserver(clearText); // also fires when the fonts arrive
+  for (const node of text) textSize.observe(node);
+
+  /* pointer */
+  const mouse = { x: -999, y: -999, on: 0, tx: 0, ty: 0, sx: 0, sy: 0 };
+  if (matchMedia('(hover: hover)').matches) {
+    addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = r.height - (e.clientY - r.top);
+      mouse.on = 1;
+      mouse.tx = (e.clientX / innerWidth) * 2 - 1;
+      mouse.ty = (e.clientY / innerHeight) * 2 - 1;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { mouse.on = 0; });
+  }
+
+  const S = { p: 0, target: 0, burst: 0, intro: 0, mouseOn: 0 };
+  const progress = () => {
+    const r = section.getBoundingClientRect();
+    return clamp01(-r.top / Math.max(1, r.height - innerHeight));
+  };
+  S.p = S.target = progress();
+
+  const world = (px, py) => [(px - view.viewW / 2) / k, (py - view.viewH / 2) / k];
+
+  const frame = (now, dt) => {
+    const time = now / 1000;
+    S.target = progress();
+    S.p += (S.target - S.p) * (reduced ? 1 : 1 - Math.exp(-dt * 9));
+    const p = S.p;
+
+    /* The explosion plays itself once the fingers touch; scrolling carries it on. */
+    const scrub = span(p, CUES.touch, CUES.novaEnd);
+    const touched = p >= CUES.touch - 0.002;
+    const goal = touched ? Math.max(0.42, scrub) : 0;
+    if (reduced) S.burst = touched ? 0.99 : 0; // no explosion, the bloom is simply there
+    else if (goal > S.burst) S.burst = Math.min(goal, S.burst + dt * (S.burst < 0.42 ? 0.36 : 1.4));
+    else S.burst = Math.max(goal, S.burst - dt * 0.9);
+    const e = S.burst;
+    const settle = reduced ? +touched : ease(span(p, ...CUES.settle)) * span(e, 0.4, 0.6);
+    S.intro = Math.min(1, S.intro + dt / 1.9);
+    S.mouseOn += (mouse.on - S.mouseOn) * (1 - Math.exp(-dt * 6));
+    mouse.sx += (mouse.tx - mouse.sx) * (1 - Math.exp(-dt * 4));
+    mouse.sy += (mouse.ty - mouse.sy) * (1 - Math.exp(-dt * 4));
+
+    renderer.setRenderTarget(null);
+    renderer.clear();
+
+    const showHands = e < 0.62;
+    ascii.points.visible = showHands;
+    if (showHands) {
+      const a = span(p, 0, CUES.touch);
+      const approach = a * a * (3 - 2 * a) * 0.55 + a * 0.45;
+      const reach = REST.reach + (1 - REST.reach) * ease(span(a, 0, 0.92));
+      const idle = 1 - approach;
+      const calm = REST.spread * idle;
+      const breathe = reduced ? 0 : Math.sin(time * 0.9) * idle * 0.6;
+      const breathe2 = reduced ? 0 : Math.sin(time * 0.75 + 1.7) * idle * 0.6;
+      hands.human.update(reach, breathe2);
+      hands.robot.update(reach, breathe);
+
+      const offX = (W < 700 ? W * 0.17 : W * 0.155) * calm;
+      const [cx, cy] = world(contact.x, contact.y);
+      const touchPad = 0.012;
+      hands.robot.group.position.set(cx - offX / k - touchPad, cy - drop * idle + calm * 0.06 + breathe * 0.018, 0);
+      hands.human.group.position.set(cx + offX / k + touchPad, cy - drop * idle - calm * 0.12 + breathe2 * 0.02, 0);
+      const d = THREE.MathUtils.degToRad;
+      const mx = mouse.sx * S.mouseOn, my = mouse.sy * S.mouseOn;
+      hands.robot.tilt.rotation.set(d(14 + my * 8), d(-22 - mx * 7), d(17 - calm * 17));
+      hands.human.tilt.rotation.set(d(-4 + my * 8), d(-20 + mx * 7), d(-15 + calm * 7));
+
+      const near = span(a, 0.55, 1);
+      const flick = reduced ? 1 : 0.75 + 0.25 * Math.sin(time * 31) * Math.sin(time * 17);
+      const glow = near * near * 1.6 * flick + (e > 0 ? 7 * (1 - span(e, 0, 0.3)) : 0);
+      glowA.intensity = glow * 1.1;
+      glowB.intensity = glow;
+      glowA.position.set(cx + 0.05, cy + 0.22, 0.5);
+      glowB.position.set(cx - 0.05, cy - 0.22, 0.5);
+
+      renderer.setRenderTarget(ascii.handsRT);
+      renderer.clear();
+      renderer.render(scene, cam);
+      const cu = ascii.cellUniforms, gu = ascii.uniforms;
+      cu.uTime.value = gu.uTime.value = reduced ? 0 : time;
+      cu.uMouse.value.set(mouse.x, mouse.y, S.mouseOn);
+      gu.uMouse.value.set(mouse.x, mouse.y, S.mouseOn);
+      ascii.renderCells();
+      gu.uBurst.value = e;
+      gu.uIntro.value = reduced ? 1 : S.intro;
+      nova.shared.uSpark.value = e > 0 ? 0 : span(a, 0.6, 1);
+      nova.shared.uGap.value = 2 * offX;
+    } else nova.shared.uSpark.value = 0;
+
+    nova.lattice.visible = (e > 0 && e < 0.985) || nova.shared.uSpark.value > 0;
+    nova.particles.visible = e > 0;
+    if (e > 0) {
+      const open = reduced ? 0.7 : 0.1 + 0.62 * ease(span(p, ...CUES.open));
+      flower.render(renderer, reduced ? 4 : time, open, mouse.sx * S.mouseOn, mouse.sy * S.mouseOn);
+    }
+    nova.shared.uTime.value = reduced ? 1 : time;
+    nova.shared.uE.value = e;
+    nova.pUni.uSettle.value = settle;
+    nova.pUni.uMouse.value.set(mouse.x, mouse.y, S.mouseOn * settle);
+
+    if (nova.lattice.visible) nova.solve(renderer);
+    renderer.setRenderTarget(null);
+    renderer.render(out, nullCam);
+    return { p, e, settle };
+  };
+
+  return { frame, renderer, state: S };
+}
