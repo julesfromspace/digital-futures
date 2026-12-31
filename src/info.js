@@ -1,5 +1,6 @@
 import './style.css';
 import { createPlusCanvas, machine, person, creature } from './gl/splat.js';
+import { pixelPortrait } from './portrait.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,6 +13,8 @@ const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersec
   rootMargin: innerWidth < 760 ? '-62% 0px -34% 0px' : '-48% 0px -48% 0px',
 });
 arts.forEach((a) => io.observe(a));
+
+document.querySelectorAll('.portrait').forEach((figure) => pixelPortrait(figure, { reduced }));
 
 const nav = document.querySelector('.nav');
 const solid = () => nav.classList.toggle('solid', scrollY > 40);

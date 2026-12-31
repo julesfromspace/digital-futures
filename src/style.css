@@ -120,8 +120,10 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .info h1 { grid-column: 1 / -1; margin-bottom: clamp(48px, 11vh, 120px); font-size: var(--display); }
 .info-top p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .info-top .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
-.people { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(40px, 6vw, 112px); margin: 0 var(--gut); }
-.people article { padding-top: 22px; border-top: 1px solid var(--line); }
+.people { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 6vw, 112px); margin: 0 var(--gut); }
+.portrait { position: relative; width: min(100%, 480px); aspect-ratio: 4 / 5; margin-bottom: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
+.portrait img, .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portrait canvas { pointer-events: none; }
 .people h2 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
 .people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
 
