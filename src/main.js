@@ -10,9 +10,26 @@ import { projects, publications } from './content.js';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---- stage: hands and supernova ---- */
-const hero = $('#hero'), meet = $('#meet');
-const paintText = (p) => {
+/* ---- stage: hands, supernova, bloom ---- */
+const hero = $('#hero'), lead = $('#lead'), meet = $('#meet');
+const words = [];
+(function splitLead() {
+  // wrap each word so the sentence can resolve word by word; the text itself stays intact
+  const walk = (node) => [...node.childNodes].forEach((n) => {
+    if (n.nodeType === 3) {
+      const f = document.createDocumentFragment();
+      n.textContent.split(/( +)/).forEach((w) => {
+        if (!w.trim() || w === ' ') { f.append(w); return; }
+        const s = document.createElement('span'); s.className = 'w'; s.textContent = w; words.push(s); f.append(s);
+      });
+      n.replaceWith(f);
+    } else walk(n);
+  });
+  walk($('h2', lead));
+  words.push($('p', lead));
+})();
+
+const paintText = (p, settle) => {
   const out = span(p, ...CUES.hero);
   hero.style.opacity = 1 - out;
   hero.style.visibility = out >= 1 ? 'hidden' : 'visible';
@@ -20,6 +37,9 @@ const paintText = (p) => {
   const gone = span(p, ...CUES.meet);
   meet.style.opacity = 1 - gone;
   meet.style.visibility = gone >= 1 ? 'hidden' : 'visible';
+  const show = span(p, ...CUES.lead) * (settle > 0 ? 1 : 0);
+  lead.style.visibility = show > 0 ? 'visible' : 'hidden';
+  words.forEach((w, i) => { w.style.opacity = span(show, (i / words.length) * 0.75, (i / words.length) * 0.75 + 0.25); });
 };
 
 const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], button: meet, reduced }).then((stage) => {
@@ -29,7 +49,7 @@ const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [..
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const s = stage.frame(now, dt);
-    paintText(s.p);
+    paintText(s.p, s.settle);
   };
   new IntersectionObserver(([e]) => {
     const was = on; on = e.isIntersecting;
@@ -41,6 +61,7 @@ const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [..
   // no WebGL: keep the words, drop the show
   console.warn('Stage unavailable', err);
   document.documentElement.classList.add('no-gl');
+  words.forEach((w) => (w.style.opacity = 1));
 });
 
 /* The button plays the supernova and lands on the projects behind it.
@@ -141,6 +162,6 @@ try { createForest($('#forest'), { reduced }); } catch (e) { console.warn('Fores
 
 /* ---- nav backdrop + current section ---- */
 const nav = $('.nav');
-const pastStage = () => nav.classList.toggle('solid', target.getBoundingClientRect().top < 80);
+const pastStage = () => nav.classList.toggle('solid', $('.stage').getBoundingClientRect().bottom < 80);
 addEventListener('scroll', pastStage, { passive: true });
 pastStage();
