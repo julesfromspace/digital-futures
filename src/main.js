@@ -1,7 +1,7 @@
 import './style.css';
 import { createStage, span, CUES } from './stage.js';
 import { createForest } from './gl/forest.js';
-import { createPlusCanvas, machine, person, creature } from './gl/splat.js';
+import { createPlusCanvas } from './gl/splat.js';
 import { motifs } from './gl/motifs.js';
 import { projects, publications } from './content.js';
 
@@ -92,16 +92,6 @@ const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End',
 for (const type of ['wheel', 'touchmove', 'keydown']) {
   addEventListener(type, (ev) => { if (type !== 'keydown' || scrollKeys.includes(ev.key)) window.__stage?.stop(); }, { passive: true });
 }
-
-/* ---- focus ---- */
-const focus = createPlusCanvas($('#focus-canvas'), [machine, person, creature], { cell: innerWidth < 760 ? 5 : 7, reduced });
-const arts = [...document.querySelectorAll('.focus-text article')];
-const setFocus = (i) => { arts.forEach((a, j) => a.classList.toggle('on', i === j)); focus.show(i); };
-setFocus(0);
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setFocus(arts.indexOf(e.target)); }), {
-  rootMargin: innerWidth < 760 ? '-62% 0px -34% 0px' : '-48% 0px -48% 0px',
-});
-arts.forEach((a) => io.observe(a));
 
 /* ---- projects: a reel, one entry in focus at a time ---- */
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
