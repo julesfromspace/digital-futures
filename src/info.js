@@ -29,15 +29,9 @@ if (!reduced && lead.getAnimations().length) { // still hidden, see .lead in sty
   lead.classList.add('ready');
 }
 
-/* three perspectives: the illustration follows the text in view */
-const focus = createPlusCanvas(document.querySelector('#focus-canvas'), [machine, person, creature], { cell: innerWidth < 760 ? 5 : 7, reduced });
-const arts = [...document.querySelectorAll('.focus-text article')];
-const setFocus = (i) => { arts.forEach((a, j) => a.classList.toggle('on', i === j)); focus.show(i); };
-setFocus(0);
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setFocus(arts.indexOf(e.target)); }), {
-  rootMargin: innerWidth < 760 ? '-62% 0px -34% 0px' : '-48% 0px -48% 0px',
-});
-arts.forEach((a) => io.observe(a));
+/* the three perspectives, one illustration each */
+const scenes = [machine, person, creature];
+document.querySelectorAll('.focus canvas').forEach((canvas, i) => createPlusCanvas(canvas, scenes[i], { reduced }));
 
 document.querySelectorAll('.portrait').forEach((figure) => pixelPortrait(figure, { reduced }));
 

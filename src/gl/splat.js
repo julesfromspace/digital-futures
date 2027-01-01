@@ -2,7 +2,7 @@ import { PALETTE, DEEP, hexRgb } from './palette.js';
 
 /*
  * Pixel illustrations: tiny scenes are splatted into a coarse light buffer and
- * drawn as plus signs, one per cell. Changing the scene dissolves cell by cell.
+ * drawn as plus signs, one per cell.
  */
 export const P = PALETTE.map(hexRgb);
 export const DP = DEEP.map(hexRgb);
@@ -204,22 +204,21 @@ export function creature(b, t, m) {
 
 /* ---------- renderer ---------- */
 
-// cell: size of one plus sign in px, or a function that derives it from the width of the canvas
-export function createPlusCanvas(canvas, scenes, { cell: size = 7, fps = 30, reduced = false } = {}) {
-  let cell = 7;
+export function createPlusCanvas(canvas, scene, { fps = 30, reduced = false } = {}) {
+  let cell = 5; // size of one plus sign in px
   const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, A, B;
-  let cur = 0, prev = 0, tr = 1, last = 0, visible = false, tm = 3;
+  let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, A;
+  let last = 0, visible = false, tm = 3;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   const resize = () => {
     const r = canvas.getBoundingClientRect();
     if (!r.width) return;
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
-    cell = typeof size === 'function' ? size(W) : size;
+    cell = Math.max(4, Math.round(W / 105));
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     cols = Math.floor(W / cell); rows = Math.floor(H / cell);
-    A = new Buf(cols, rows); B = new Buf(cols, rows);
+    A = new Buf(cols, rows);
     draw(0);
   };
   const hov = matchMedia('(hover: hover)').matches;
@@ -234,21 +233,13 @@ export function createPlusCanvas(canvas, scenes, { cell: size = 7, fps = 30, red
     tm += dt;
     mouse.x += (mouse.tx - mouse.x) * 0.12; mouse.y += (mouse.ty - mouse.y) * 0.12;
     if (!hov) { mouse.x = Math.sin(tm * 0.6) * 0.5; mouse.y = Math.cos(tm * 0.43) * 0.3; }
-    tr = Math.min(1, tr + dt / 0.9);
-    A.clear(); scenes[cur](A, tm, mouse);
-    if (tr < 1) { B.clear(); scenes[prev](B, tm, mouse); }
+    A.clear(); scene(A, tm, mouse);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const cp = cell * dpr, ox = (canvas.width - cols * cp) / 2, oy = (canvas.height - rows * cp) / 2;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const q = j * cols + i, k = q * 3;
-      let src = A.d, amp = 1;
-      if (tr < 1) {
-        const d = (hash(q * 0.37) * 0.55 + (i / cols) * 0.45);
-        const l = cl((tr * 1.5 - d) * 2, 0, 1);
-        if (l < 0.5) { src = B.d; amp = 1 - l * 2; } else amp = l * 2 - 1;
-      }
-      const r = src[k], g = src[k + 1], b = src[k + 2], l = Math.max(r, g, b) * amp;
+      const k = (j * cols + i) * 3;
+      const r = A.d[k], g = A.d[k + 1], b = A.d[k + 2], l = Math.max(r, g, b);
       if (l < 0.07) continue;
       const L = cl(l, 0, 1.1), s = cp * (0.3 + 0.78 * Math.pow(L, 0.8)), n = 1 / Math.max(r, g, b);
       const v = 255 * (0.32 + 0.72 * Math.pow(L, 0.9));
@@ -271,11 +262,4 @@ export function createPlusCanvas(canvas, scenes, { cell: size = 7, fps = 30, red
     const was = visible; visible = e.isIntersecting && !reduced;
     if (visible && !was) { last = performance.now(); requestAnimationFrame(loop); }
   }, { rootMargin: '80px' }).observe(canvas);
-  return {
-    show(i) {
-      if (i === cur) return;
-      prev = cur; cur = i; tr = reduced ? 1 : 0;
-      if (reduced) draw(0);
-    },
-  };
 }

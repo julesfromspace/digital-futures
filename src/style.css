@@ -81,18 +81,6 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .mark em { font: italic 1.06em/0 "Libertinus Serif", Georgia, serif; letter-spacing: -.032em; }
 .meet { position: absolute; left: 50%; top: 65.5%; transform: translate(-50%, -50%); white-space: nowrap; }
 
-/* focus */
-.focus { padding: clamp(96px, 15vh, 180px) var(--gut) 0; }
-.focus > h2 { max-width: 12em; }
-.focus-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 112px); }
-.focus-art { position: sticky; top: 12vh; height: 76vh; align-self: start; }
-.focus-art canvas { width: 100%; height: 100%; }
-.focus-text { padding: 18vh 0 22vh; }
-.focus-text article { min-height: 52vh; display: flex; flex-direction: column; justify-content: center; opacity: .45; transition: opacity .5s; }
-.focus-text article.on { opacity: 1; }
-.focus-text h3 { font-size: clamp(1.6rem, 2.3vw, 2.35rem); letter-spacing: -.025em; line-height: 1.15; }
-.focus-text p { margin-top: 16px; color: var(--gray); max-width: 30em; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
-
 /* projects: four columns of squares, a featured project takes two */
 .projects { padding: clamp(80px, 13vh, 160px) 0; }
 .projects h2 { padding: 0 var(--gut); }
@@ -131,6 +119,11 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 @keyframes wait { 0%, 99% { visibility: hidden; } }
 .lead h1 { font-size: clamp(2.3rem, min(5vw, 8.6vh), 5rem); max-width: 18.5em; }
 .lead h1 .w { display: inline-block; }
+.focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin: clamp(96px, 15vh, 180px) var(--gut) 0; }
+.focus article { display: grid; grid-row: span 3; grid-template-rows: subgrid; } /* titles and texts line up across the columns */
+.focus canvas { width: 100%; aspect-ratio: 6 / 5; margin-bottom: 24px; }
+.focus h2, .people h3 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
+.focus p, .people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
 .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the program leads */
 .about p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .about .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
@@ -139,8 +132,6 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .portrait { position: relative; width: min(100%, 480px); aspect-ratio: 4 / 5; margin-bottom: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
 .portrait img, .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .portrait canvas { pointer-events: none; }
-.people h3 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
-.people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
 
 /* apply */
 .apply { position: relative; min-height: min(100vh, 1080px); display: flex; align-items: flex-end; padding: var(--gut); overflow: hidden; }
@@ -169,10 +160,8 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
   .brand svg { width: 26px; height: 26px; }
   .nav nav a { padding: 9px clamp(6px, 2.4vw, 12px); font-size: clamp(.75rem, 3.6vw, .875rem); white-space: nowrap; }
   .hero { top: 96px; }
-  .focus-grid { grid-template-columns: 1fr; gap: 0; margin-top: 24px; }
-  .focus-art { top: 64px; height: 46vh; z-index: 1; background: linear-gradient(#000 88%, transparent); }
-  .focus-text { padding: 0 0 8vh; }
-  .focus-text article { min-height: 44vh; }
+  .focus { grid-template-columns: 1fr; gap: 64px; }
+  .focus article { display: block; grid-row: auto; }
   .apply { min-height: 0; padding: 78vw var(--gut) var(--gut); }
   .apply::after { height: 96px; }
   #forest { height: 105vw; bottom: auto; }
@@ -200,5 +189,4 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
   html.smooth { scroll-behavior: auto; }
   .stage { height: 300vh; }
   .lead:not(.ready) { animation: none; }
-  .focus-text article { transition: none; }
 }
