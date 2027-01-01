@@ -126,7 +126,7 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .focus canvas { width: min(100%, max(66%, 190px)); aspect-ratio: 6 / 5; margin: 0 0 24px -5%; } /* the drawings start a little inside the canvas */
 .focus h2, .people h3 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
 .focus p, .people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
-.people { margin: clamp(120px, 22vh, 240px) var(--gut) 0; }
+.people { margin: clamp(200px, 36vh, 400px) var(--gut) 0; }
 .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 6vw, 112px); margin-top: var(--title-gap); }
 .portrait { position: relative; width: min(100%, 480px); aspect-ratio: 4 / 5; margin-bottom: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
 .portrait img, .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -136,7 +136,7 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .apply { position: relative; min-height: min(100vh, 1080px); display: flex; align-items: flex-end; padding: var(--gut); overflow: hidden; }
 #forest { position: absolute; inset: 0; width: 100%; height: 100%; }
 .apply::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: var(--fade); pointer-events: none; } /* as tall as the fade below the nav */
-.card { position: relative; width: min(100%, 460px); padding: 28px; background: rgb(10 10 10 / .82); backdrop-filter: blur(10px); border: 1px solid var(--line); display: grid; gap: 18px; justify-items: start; }
+.card { position: relative; width: min(100%, 640px); padding: 28px; background: rgb(10 10 10 / .82); backdrop-filter: blur(10px); border: 1px solid var(--line); display: grid; gap: 18px; justify-items: start; }
 .card h2 { font-size: clamp(2rem, 2.9vw, 2.75rem); }
 .card p { color: #c4c4c4; }
 
