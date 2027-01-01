@@ -9,7 +9,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 
 /* Scroll choreography of the sticky stage, in fractions of its travel. During the last screen height
    the projects already move in underneath: the stage is blended so that its black is see-through. */
-export const CUES = { meet: [0.0065, 0.065], hero: [0.076, 0.26], touch: 0.397, novaEnd: 0.985 };
+export const CUES = { meet: [0.0065, 0.065], hero: [0.05, 0.19], touch: 0.397, novaEnd: 0.985 };
 
 /* How the hands wait before any scrolling. turn: how far they are still tilted away;
    reach: how far the index fingers are already stretched; air: pixels between a fingertip and the button. */
@@ -80,7 +80,7 @@ export async function createStage({ canvas, section, text, button, reduced }) {
       const above = outlineAt((contact.x - gap - (t.left - box.left)) / k) * k;
       need = Math.max(need, t.bottom - box.top + 14 - (tipY - above));
     }
-    drop = Math.min(need, Math.max(0, H - tipY - 0.6 * k)) / k;
+    drop = Math.min(need, Math.max(0, H - tipY - 0.45 * k)) / k;
     button.style.top = `${tipY + drop * k}px`;
   };
   const resize = () => {
@@ -193,6 +193,7 @@ export async function createStage({ canvas, section, text, button, reduced }) {
       const reach = REST.reach + (1 - REST.reach) * ease(span(a, 0, 0.92));
       const idle = 1 - approach;
       const calm = REST.turn * idle;
+      const low = drop * (1 - ease(span(p, 0.07, CUES.touch))); // the hands rise once the hero text is fading
       const breathe = reduced ? 0 : Math.sin(time * 0.9) * idle * 0.6;
       const breathe2 = reduced ? 0 : Math.sin(time * 0.75 + 1.7) * idle * 0.6;
       hands.human.update(reach, breathe2);
@@ -201,8 +202,8 @@ export async function createStage({ canvas, section, text, button, reduced }) {
       const offX = gap * idle;
       const [cx, cy] = world(contact.x, contact.y);
       const touchPad = 0.012;
-      hands.robot.group.position.set(cx - offX / k - touchPad, cy - drop * idle + calm * 0.06 + breathe * 0.018, 0);
-      hands.human.group.position.set(cx + offX / k + touchPad, cy - drop * idle - calm * 0.12 + breathe2 * 0.02, 0);
+      hands.robot.group.position.set(cx - offX / k - touchPad, cy - low + calm * 0.06 + breathe * 0.018, 0);
+      hands.human.group.position.set(cx + offX / k + touchPad, cy - low - calm * 0.12 + breathe2 * 0.02, 0);
       const d = THREE.MathUtils.degToRad;
       const mx = mouse.sx * S.mouseOn, my = mouse.sy * S.mouseOn;
       hands.robot.tilt.rotation.set(d(14 + my * 8), d(-22 - mx * 7), d(17 - calm * 17));

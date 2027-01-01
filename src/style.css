@@ -71,10 +71,10 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .projects.arriving h2 { animation: arrive 1.3s .1s backwards; }
 @keyframes arrive { from { opacity: 0; } }
 .hero, .lead { position: absolute; left: var(--gut); right: var(--gut); text-align: center; display: grid; justify-items: center; }
-.hero { top: clamp(76px, 13vh, 170px); gap: clamp(26px, 5.4vh, 56px); will-change: opacity; }
+.hero { top: clamp(74px, 11vh, 150px); gap: clamp(14px, 3.6vh, 44px); will-change: opacity; }
 .hero p, .lead p { max-width: 37em; color: #c4c4c4; text-wrap: balance; }
 /* the logo: sizes, spacing and line distance as in the original artwork, all relative to the size of the big words */
-.mark { font-size: clamp(2.25rem, min(14vw, 14vh - 32px), 6.5rem); }
+.mark { font-size: clamp(2.25rem, min((100vw - 2 * var(--gut)) / 6.2, 21vh - 48px), 9.75rem); }
 .mark p { margin-bottom: .2em; max-width: none; color: inherit; font: .39em/1 "Newsreader", Georgia, serif; letter-spacing: -.021em; white-space: nowrap; }
 .mark h1 { font-size: 1em; line-height: 1.115; letter-spacing: -.01em; white-space: nowrap; }
 .mark i { font-size: 1em; letter-spacing: -.008em; }
@@ -178,10 +178,13 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
   #forest { height: 105vw; bottom: auto; }
 }
 
+/* low windows: a narrower welcome text leaves room for the big logo above the robot arm */
+@media (max-height: 700px) and (min-width: 761px) { .hero > p { max-width: 26em; } }
+
 /* phones held sideways: a narrow welcome text stays clear of the robot arm */
 @media (max-height: 460px) and (orientation: landscape) {
   .hero { top: 74px; gap: 8px; }
-  .mark { font-size: 2rem; }
+  .mark { font-size: min(2.6rem, 10.7vh); }
   .hero > p { max-width: 25em; font-size: .8125rem; }
 }
 
