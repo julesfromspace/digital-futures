@@ -6,6 +6,7 @@ import { createForest } from './gl/forest.js';
 import { createPlusCanvas } from './gl/splat.js';
 import { motifs } from './gl/motifs.js';
 import { projects, publications } from './content.js';
+import { playSound } from './sound.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,7 +79,10 @@ meet.addEventListener('click', async (ev) => {
     target.focus({ preventScroll: true });
   };
   if (!stage) return land('smooth');
+  let hush = () => {};
   stage.play({
+    onBurst() { hush = playSound('supernova'); },
+    onStop() { hush(); },
     onPeak() {
       $('.stage').classList.add('over');
       target.classList.add('arriving');
@@ -96,6 +100,11 @@ const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End',
 for (const type of ['wheel', 'touchmove', 'keydown']) {
   addEventListener(type, (ev) => { if (type !== 'keydown' || scrollKeys.includes(ev.key)) window.__stage?.stop(); }, { passive: true });
 }
+
+/* ---- buttons answer the mouse with a sound, together with their corners ---- */
+document.querySelectorAll('.btn').forEach((btn) => btn.addEventListener('pointerenter', (ev) => {
+  if (ev.pointerType !== 'touch') playSound('hover');
+}));
 
 /* ---- projects: a grid of squares, featured ones twice as wide ---- */
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };

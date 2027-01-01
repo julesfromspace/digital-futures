@@ -124,22 +124,23 @@ export async function createStage({ canvas, section, text, button, reduced }) {
 
   const S = { p: 0, target: 0, burst: 0, intro: 0, mouseOn: 0 };
 
-  /* The same story without scrolling, started by the button: the fingers meet, the supernova
+  /* The same story without scrolling, started by the button: the fingers meet (`onBurst`), the supernova
      fills the page (`peak`: time to swap what lies behind it), then it clears from the centre
      (`clear`: what lies behind may come forward). */
   const SHOW = { approach: 1.5, peak: 0.36, clear: 0.7, rise: 0.36, fall: 0.4 }; // seconds, burst level, burst per second
   let show = null;
   const play = (cues) => {
     if (reduced || show || S.burst > 0) return false;
-    show = { t: 0, from: S.p, peaked: false, cleared: false, ...cues };
+    show = { t: 0, from: S.p, burst: false, peaked: false, cleared: false, ...cues };
     return true;
   };
-  const stop = () => { if (show && !show.peaked) show = null; }; // the scroll position takes over again
+  const stop = () => { if (show && !show.peaked) { show.onStop(); show = null; } }; // the scroll position takes over again
   const runShow = (dt) => {
     show.t += dt;
     const a = Math.min(1, show.t / SHOW.approach);
     S.p = show.from + (CUES.touch - show.from) * a * a * (3 - 2 * a);
     if (a < 1) return;
+    if (!show.burst) { show.burst = true; show.onBurst(); }
     S.burst = Math.min(1, S.burst + dt * (show.peaked ? SHOW.fall : SHOW.rise));
     if (!show.peaked && S.burst >= SHOW.peak) { show.peaked = true; show.onPeak(); }
     if (!show.cleared && S.burst >= SHOW.clear) { show.cleared = true; show.onClear(); }

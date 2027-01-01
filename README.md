@@ -13,6 +13,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages (`.github/
 - `src/content.js`: projects (placeholders!) and publications; `featured: true` shows a project in the large size
 - `fonts/`: PP Mondwest, Px Grotesk and PP Neue Bit, see the README there
 - `src/stage.js`: scroll timing of hands, supernova and bloom (`CUES`), timing after the button (`SHOW`)
+- `src/sound.js`: button hover and supernova sounds with their volume; the files are in `src/assets/sounds`
 - `src/gl/hands.js`: hand poses (`POSES`)
 - `src/gl/palette.js`: accent colours
 
