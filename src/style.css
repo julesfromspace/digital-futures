@@ -87,7 +87,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .focus-text p { margin-top: 16px; color: var(--gray); max-width: 30em; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 
 /* projects: four columns of squares, a featured project takes two */
-.projects { padding: clamp(80px, 13vh, 160px) 0 clamp(40px, 6vh, 80px); }
+.projects { padding: clamp(80px, 13vh, 160px) 0; }
 .projects h2 { padding: 0 var(--gut); }
 .list { --gap: 10px; list-style: none; padding: 0; margin: var(--title-gap) var(--gut) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 100px var(--gap); align-items: start; }
 .list .featured { grid-column: span 2; }
@@ -104,17 +104,19 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .meta .n, .pubs time { font-family: var(--bit); font-size: 1.5rem; line-height: 1; letter-spacing: 0; }
 .list a:hover svg, .list a:focus-visible svg { transform: translate(3px, -3px); stroke: #fff; }
 
-/* research */
-.research { padding: clamp(80px, 13vh, 160px) var(--gut); }
-.pubs { list-style: none; padding: 0; margin-top: var(--title-gap); }
+/* subpages */
+body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; } /* footer at the foot of the window on short pages */
+.subpage { flex: 1 0 auto; padding: clamp(120px, 20vh, 200px) 0 clamp(80px, 13vh, 160px); }
+.subpage h1 { margin: 0 var(--gut); font-size: var(--display); }
+
+/* research page */
+.pubs { list-style: none; padding: 0; margin: var(--title-gap) var(--gut) 0; }
 .pubs a { display: grid; align-items: baseline; grid-template-columns: minmax(4em, 2fr) 6fr 4fr; gap: 6px clamp(16px, 3vw, 56px); padding: 22px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--gray); }
 .pubs li:last-child a { border-bottom: 1px solid var(--line); }
 .pubs b { font-weight: 400; color: #fff; font-size: clamp(1.1875rem, 1.05rem + .55vw, 1.5rem); letter-spacing: -.015em; text-wrap: pretty; }
 .pubs a:hover b, .pubs a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
 /* info page */
-.info { padding: clamp(120px, 20vh, 200px) 0 clamp(80px, 13vh, 160px); }
-.info h1 { margin: 0 var(--gut); font-size: var(--display); }
 .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the portraits */
 .about p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .about .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }

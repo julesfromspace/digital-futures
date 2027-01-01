@@ -1,4 +1,4 @@
-/* Editable content for the two lists. Everything else is plain text in index.html. */
+/* Editable content for the two lists. Everything else is plain text in the HTML files. */
 
 // PLACEHOLDERS. The program does not publish individual student projects yet,
 // so these five titles and descriptions are invented samples.

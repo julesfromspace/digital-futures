@@ -5,8 +5,9 @@ import { createStage, span, CUES } from './stage.js';
 import { createForest } from './gl/forest.js';
 import { createPlusCanvas } from './gl/splat.js';
 import { motifs } from './gl/motifs.js';
-import { projects, publications } from './content.js';
+import { projects } from './content.js';
 import { playSound } from './sound.js';
+import { navBackdrop } from './nav.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,14 +164,7 @@ function showTiles() {
   waiting = cards.filter((a) => !near.includes(a)).map((a) => inView(a, () => enter([a]), { amount: 0.15 }));
 }
 
-/* ---- publications ---- */
-$('#pubs').append(...publications.map((p) => el('li', {}, el('a', { href: p.href }, el('time', { textContent: p.year }), el('b', { textContent: p.title }), el('span', { textContent: p.text })))));
-
 /* ---- closing landscape ---- */
 try { createForest($('#forest'), { reduced }); } catch (e) { console.warn('Forest unavailable', e); }
 
-/* ---- nav backdrop + current section ---- */
-const nav = $('.nav');
-const pastStage = () => nav.classList.toggle('solid', $('.stage').getBoundingClientRect().bottom < 80);
-addEventListener('scroll', pastStage, { passive: true });
-pastStage();
+navBackdrop(() => $('.stage').getBoundingClientRect().bottom < 80);

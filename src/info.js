@@ -1,6 +1,7 @@
 import './style.css';
 import { createPlusCanvas, machine, person, creature } from './gl/splat.js';
 import { pixelPortrait } from './portrait.js';
+import { navBackdrop } from './nav.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -16,7 +17,4 @@ arts.forEach((a) => io.observe(a));
 
 document.querySelectorAll('.portrait').forEach((figure) => pixelPortrait(figure, { reduced }));
 
-const nav = document.querySelector('.nav');
-const solid = () => nav.classList.toggle('solid', scrollY > 40);
-addEventListener('scroll', solid, { passive: true });
-solid();
+navBackdrop(() => scrollY > 40);
