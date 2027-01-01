@@ -123,10 +123,10 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .lead h1 .w { display: inline-block; }
 .focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin: clamp(96px, 15vh, 180px) var(--gut) 0; }
 .focus article { display: grid; grid-row: span 3; grid-template-rows: subgrid; } /* titles and texts line up across the columns */
-.focus canvas { width: min(100%, max(66%, 190px)); aspect-ratio: 6 / 5; margin: 0 0 24px -5%; } /* the drawings start a little inside the canvas */
+.focus canvas { width: min(100%, max(66%, 190px)); aspect-ratio: 6 / 5; margin: 0 0 clamp(48px, 5vw, 84px) -5%; } /* the drawings start a little inside the canvas */
 .focus h2, .people h3 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
 .focus p, .people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
-.people { margin: clamp(200px, 36vh, 400px) var(--gut) 0; }
+.people { margin: clamp(120px, 22vh, 240px) var(--gut) 0; }
 .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 6vw, 112px); margin-top: var(--title-gap); }
 .portrait { position: relative; width: min(100%, 480px); aspect-ratio: 4 / 5; margin-bottom: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
 .portrait img, .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -158,7 +158,7 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
   .brand svg { width: 26px; height: 26px; }
   .nav nav a { padding: 9px clamp(6px, 2.4vw, 12px); font-size: clamp(.75rem, 3.6vw, .875rem); white-space: nowrap; }
   .hero { top: 96px; }
-  .focus { grid-template-columns: 1fr; gap: 64px; }
+  .focus { grid-template-columns: 1fr; gap: 112px; }
   .focus article { display: block; grid-row: auto; }
   .apply { min-height: 0; padding: 78vw var(--gut) var(--gut); }
   .apply::after { height: 96px; }
