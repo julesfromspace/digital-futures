@@ -2,10 +2,10 @@ import hover from './assets/sounds/hover.mp3';
 import nav from './assets/sounds/nav.mp3';
 import supernova from './assets/sounds/supernova.mp3';
 
-/* volume: 0 to 1; skip: seconds of silence at the start of the file, left out so that the sound answers at once */
+/* volume: 1 plays the file as it is, more makes a quiet file louder; skip: seconds of silence at the start of the file, left out so that the sound answers at once */
 const SOUNDS = {
   hover: { url: hover, volume: 0.6, skip: 0.06 },
-  nav: { url: nav, volume: 0.35, skip: 0.075 },
+  nav: { url: nav, volume: 1.8, skip: 0.148 },
   supernova: { url: supernova, volume: 0.7, skip: 0 },
 };
 
