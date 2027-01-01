@@ -5,7 +5,7 @@ import { createStage, span, CUES } from './stage.js';
 import { createForest } from './gl/forest.js';
 import { gradient } from './gradients.js';
 import { projects } from './content.js';
-import { playSound } from './sound.js';
+import { loadSounds, playSound } from './sound.js';
 import { navBackdrop } from './nav.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -81,6 +81,7 @@ for (const type of ['wheel', 'touchmove', 'keydown']) {
 }
 
 /* ---- buttons answer the mouse with a sound, together with their corners ---- */
+loadSounds('hover', 'supernova');
 document.querySelectorAll('.btn').forEach((btn) => btn.addEventListener('pointerenter', (ev) => {
   if (ev.pointerType !== 'touch') playSound('hover');
 }));

@@ -16,7 +16,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages (`.github/
 - `fonts/`: PP Mondwest, Px Grotesk, PP Neue Bit, and two free fonts for the logo; see the README there
 - `public/og.png`: the logo on black, shown when a link to the site is shared; the tags with its full address are in the `<head>` of each page
 - `src/stage.js`: scroll timing of hands and supernova (`CUES`), timing after the button (`SHOW`)
-- `src/sound.js`: button hover and supernova sounds with their volume; the files are in `src/assets/sounds`
+- `src/sound.js`: button hover, navigation hover and supernova sounds with their volume; the files are in `src/assets/sounds`
 - `src/gl/hands.js`: hand poses (`POSES`)
 - `src/gl/palette.js`: accent colours
 

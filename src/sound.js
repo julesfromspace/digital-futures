@@ -1,23 +1,30 @@
 import hover from './assets/sounds/hover.mp3';
+import nav from './assets/sounds/nav.mp3';
 import supernova from './assets/sounds/supernova.mp3';
 
 /* volume: 0 to 1; skip: seconds of silence at the start of the file, left out so that the sound answers at once */
 const SOUNDS = {
   hover: { url: hover, volume: 0.6, skip: 0.06 },
+  nav: { url: nav, volume: 0.35, skip: 0.075 },
   supernova: { url: supernova, volume: 0.7, skip: 0 },
 };
 
 const ctx = window.AudioContext ? new AudioContext() : null;
 const buffers = {};
 if (ctx) {
-  for (const [name, { url }] of Object.entries(SOUNDS)) {
-    fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data))
-      .then((buffer) => { buffers[name] = buffer; })
-      .catch((err) => console.warn('Sound unavailable', name, err));
-  }
   // browsers keep a page silent until the visitor clicks, taps or presses a key on it
   const wake = () => { if (ctx.state !== 'running') ctx.resume().catch(() => {}); };
   for (const type of ['pointerdown', 'click', 'keydown']) addEventListener(type, wake, { capture: true, passive: true });
+}
+
+/* Each page loads only the sounds it uses. */
+export function loadSounds(...names) {
+  if (!ctx) return;
+  for (const name of names) {
+    fetch(SOUNDS[name].url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => { buffers[name] = buffer; })
+      .catch((err) => console.warn('Sound unavailable', name, err));
+  }
 }
 
 /* Plays a sound and returns a function that fades it out early. While the page is still
