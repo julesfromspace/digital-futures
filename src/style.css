@@ -180,7 +180,8 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 
 /* phones held sideways: a narrow welcome text stays clear of the robot arm */
 @media (max-height: 460px) and (orientation: landscape) {
-  .hero { top: 62px; gap: 10px; }
+  .hero { top: 74px; gap: 8px; }
+  .mark { font-size: 2rem; }
   .hero > p { max-width: 25em; font-size: .8125rem; }
 }
 
