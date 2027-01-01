@@ -23,7 +23,7 @@ const paintText = (p) => {
   meet.style.visibility = gone >= 1 ? 'hidden' : 'visible';
 };
 
-const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], button: meet, reduced }).then((stage) => {
+const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: hero.querySelectorAll('p, h1'), button: meet, reduced }).then((stage) => {
   let on = false, last = 0;
   const loop = (now) => {
     if (!on) return;
