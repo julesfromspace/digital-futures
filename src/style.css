@@ -75,7 +75,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .hero p, .lead p { max-width: 37em; color: #c4c4c4; text-wrap: balance; }
 /* the logo: sizes, spacing and line distance as in the original artwork, all relative to the size of the big words */
 .mark { font-size: clamp(2rem, .8 * min((100vw - 2 * var(--gut)) / 6.2, 21vh - 48px), 7.8rem); }
-.mark p { margin-bottom: .2em; max-width: none; color: inherit; font: .39em/1 "Newsreader", Georgia, serif; letter-spacing: -.021em; white-space: nowrap; }
+.mark p { margin-bottom: .2em; max-width: none; color: var(--dim); font: .39em/1 "Newsreader", Georgia, serif; letter-spacing: -.021em; white-space: nowrap; }
 .mark h1 { font-size: 1em; line-height: 1.115; letter-spacing: -.01em; white-space: nowrap; }
 .mark i { font-size: 1em; letter-spacing: -.008em; }
 .mark em { font: italic 1.06em/0 "Libertinus Serif", Georgia, serif; letter-spacing: -.032em; }
