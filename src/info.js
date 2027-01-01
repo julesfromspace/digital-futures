@@ -23,7 +23,7 @@ if (!reduced && lead.getAnimations().length) { // still hidden, see .lead in sty
       return s;
     }));
   });
-  wrap(lead.querySelector('h2'));
+  wrap(lead.querySelector('h1'));
   words.push(lead.querySelector('p'));
   animate(words, { opacity: [0, 1] }, { duration: 0.8, delay: stagger(0.07, { startDelay: 0.5 }) });
   lead.classList.add('ready');

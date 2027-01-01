@@ -7,12 +7,12 @@ import { PALETTE_GLSL } from './palette.js';
  * The flower is rendered very small; every texel becomes one plus sign on the page.
  */
 const GATHER = 2.8, OPEN = [1.2, 5]; // seconds after the page has loaded
-const MAX_CELLS = 22000;
+const MAX_CELLS = 22000, NAV = 64; // pixels
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ease = (t) => t * t * (3 - 2 * t);
 
 export function createBloom(canvas, { reduced }) {
-  const box = canvas.parentElement;
+  const box = canvas.parentElement, text = box.querySelector('.lead');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
@@ -107,24 +107,27 @@ export function createBloom(canvas, { reduced }) {
 
   const resize = () => {
     const w = box.clientWidth, h = box.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-    const upright = w < h * 1.25; // no room beside the page title: the flower is smaller and opens below it
+    const upright = w < h * 1.25; // a smaller flower, in the middle between nav and text
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     const cell = w < 700 ? 5 : Math.max(6.5, Math.min(8.5, w / 190));
-    const fh = h * (upright ? 0.56 : 0.86), fw = Math.min(w, fh * 1.45);
+    const fh = h * (upright ? 0.62 : 0.86), fw = Math.min(w, fh * 1.45);
     let cols = Math.floor(fw / cell), rows = Math.floor(fh / cell);
     while (cols * rows > MAX_CELLS) { cols = Math.floor(cols * 0.95); rows = Math.floor(rows * 0.95); }
     u.uRes.value.set(w, h);
     u.uDpr.value = dpr;
     u.uGrid.value.set(cols, rows);
     u.uCell.value = cell;
-    u.uOrigin.value.set(Math.round((w - cols * cell) / 2), Math.round(h * (upright ? 0.85 : 1) - rows * cell));
+    const heart = NAV + (text.offsetTop - NAV) * 0.6; // where the petals meet, from the top
+    u.uOrigin.value.set(Math.round((w - cols * cell) / 2), Math.round(h - rows * cell - (upright ? Math.max(0, heart - fh * 0.53) : 0)));
     geo.setDrawRange(0, cols * rows);
     flower.resize(cols, rows);
     if (reduced) draw(4);
   };
   resize();
-  new ResizeObserver(resize).observe(box);
+  const size = new ResizeObserver(resize);
+  size.observe(box);
+  size.observe(text); // also fires when the fonts arrive
 
   if (!reduced) {
     if (matchMedia('(hover: hover)').matches) {

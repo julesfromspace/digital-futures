@@ -15,7 +15,7 @@
   --gut: clamp(20px, 3.2vw, 56px);
   --display: clamp(2.6rem, min(5.6vw, 13.5vh), 5.75rem);
   --h2: clamp(2.25rem, 4.2vw, 4.25rem);
-  --title-gap: clamp(80px, 17vh, 184px); /* below "Selected projects" and "Research & Publications" */
+  --title-gap: clamp(80px, 17vh, 184px); /* below "Selected projects", "Research & Publications" and "Program Leads" */
   --fade: linear-gradient(#000 35%, transparent); /* below the nav and on the footer illustration */
   color-scheme: dark;
 }
@@ -107,7 +107,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 /* subpages */
 body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; } /* footer at the foot of the window on short pages */
 .subpage { --top: clamp(120px, 20vh, 200px); flex: 1 0 auto; padding: var(--top) 0 clamp(80px, 13vh, 160px); }
-.subpage h1 { margin: 0 var(--gut); font-size: var(--display); }
+.subpage > h1 { margin: 0 var(--gut); font-size: var(--display); }
 
 /* research page */
 .pubs { list-style: none; padding: 0; margin: var(--title-gap) var(--gut) 0; }
@@ -117,22 +117,22 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .pubs a:hover b, .pubs a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
 /* info page */
-.bloom { position: relative; height: 100vh; height: 100svh; min-height: 500px; margin-top: calc(-1 * var(--top)); padding-top: var(--top); overflow: hidden; }
+.bloom { position: relative; height: 100vh; height: 100svh; min-height: 500px; margin-top: calc(-1 * var(--top)); overflow: hidden; }
 .bloom canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bloom h1 { position: relative; }
 .lead { bottom: clamp(28px, 6vh, 72px); gap: clamp(16px, 2.8vh, 28px); }
 .lead:not(.ready) { animation: wait 4s steps(1); } /* hidden until src/info.js lets it appear word by word, or after four seconds at the latest */
 @keyframes wait { 0%, 99% { visibility: hidden; } }
-.lead h2 { font-size: clamp(2.3rem, min(5vw, 8.6vh), 5rem); max-width: 18.5em; }
-.lead h2 .w { display: inline-block; }
-.about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the portraits */
+.lead h1 { font-size: clamp(2.3rem, min(5vw, 8.6vh), 5rem); max-width: 18.5em; }
+.lead h1 .w { display: inline-block; }
+.about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the program leads */
 .about p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .about .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
-.people { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 6vw, 112px); margin: 0 var(--gut); }
+.people { margin: 0 var(--gut); }
+.people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px clamp(40px, 6vw, 112px); margin-top: var(--title-gap); }
 .portrait { position: relative; width: min(100%, 480px); aspect-ratio: 4 / 5; margin-bottom: 24px; border-radius: 6px; overflow: hidden; background: var(--panel); }
 .portrait img, .portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .portrait canvas { pointer-events: none; }
-.people h2 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
+.people h3 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
 .people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
 
 /* apply */
@@ -154,7 +154,7 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
   .meta { column-gap: 10px; padding-right: 0; }
   .pubs a { grid-template-columns: 1fr; }
   .meet { width: min-content; white-space: normal; text-align: center; }
-  .about, .people { grid-template-columns: 1fr; }
+  .about, .people-grid { grid-template-columns: 1fr; }
   .about .statement { margin-bottom: 28px; }
   .nav { padding: 12px 14px 12px var(--gut); }
   .brand { margin-left: -10px; padding: 8px 10px; }
