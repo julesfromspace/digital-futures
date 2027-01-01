@@ -121,7 +121,7 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .lead h1 .w { display: inline-block; }
 .focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin: clamp(96px, 15vh, 180px) var(--gut) 0; }
 .focus article { display: grid; grid-row: span 3; grid-template-rows: subgrid; } /* titles and texts line up across the columns */
-.focus canvas { width: 100%; aspect-ratio: 6 / 5; margin-bottom: 24px; }
+.focus canvas { width: min(100%, max(66%, 190px)); aspect-ratio: 6 / 5; margin: 0 0 24px -5%; } /* the drawings start a little inside the canvas */
 .focus h2, .people h3 { font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.025em; line-height: 1.15; }
 .focus p, .people p { max-width: 34em; margin-top: 14px; color: var(--gray); }
 .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the program leads */

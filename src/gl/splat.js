@@ -215,7 +215,7 @@ export function createPlusCanvas(canvas, scene, { fps = 30, reduced = false } = 
     if (!r.width) return;
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
-    cell = Math.max(4, Math.round(W / 105));
+    cell = Math.max(dpr > 1 ? 3 : 4, Math.round(W / 90));
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     cols = Math.floor(W / cell); rows = Math.floor(H / cell);
     A = new Buf(cols, rows);
