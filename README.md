@@ -11,6 +11,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages (`.github/
 - `index.html`: all copy of the main page
 - `research/index.html`: the Research & Publications page; its list comes from `src/content.js`
 - `info/index.html`: the Info page; its opening with the flower is in `src/gl/bloom.js`, the professors' photos are in `src/assets/people`, their hover effect in `src/portrait.js`
+- `imprint/index.html`: the Imprint page, based on the university's [legal notice](https://www.th-nuernberg.de/en/legal-notice/), with the credit for the sounds
 - `src/content.js`: projects (placeholders!) and publications; `featured: true` shows a project in the large size
 - `src/gradients.js`: the gradients shown as long as a project has no `image`
 - `fonts/`: PP Mondwest, Px Grotesk, PP Neue Bit, and two free fonts for the logo; see the README there
