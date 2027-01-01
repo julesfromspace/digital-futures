@@ -47,7 +47,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .nav { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gut); pointer-events: none; }
 .nav a { pointer-events: auto; text-decoration: none; }
 .brand { display: inline-flex; align-items: center; gap: 12px; margin-left: -16px; padding: 7px 18px 7px 16px; border-radius: 99px; background: rgb(0 0 0 / .72); font-size: 1.25rem; letter-spacing: -.025em; }
-.brand svg { width: 20px; height: 20px; }
+.brand svg { width: auto; height: 30px; }
 .brand span { white-space: nowrap; }
 .brand em { font: italic 1.06em/0 "Libertinus Serif", Georgia, serif; letter-spacing: -.015em; }
 .nav nav { display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgb(24 24 24 / .78); backdrop-filter: blur(14px); }
@@ -153,9 +153,9 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
   .meet { width: min-content; white-space: normal; text-align: center; }
   .people-grid { grid-template-columns: 1fr; }
   .nav { padding: 12px 14px 12px var(--gut); }
-  .brand { margin-left: -10px; padding: 8px 10px; }
+  .brand { margin-left: -10px; padding: 6px 10px; }
   .brand span { display: none; }
-  .brand svg { width: 26px; height: 26px; }
+  .brand svg { height: 32px; }
   .nav nav a { padding: 9px clamp(6px, 2.4vw, 12px); font-size: clamp(.75rem, 3.6vw, .875rem); white-space: nowrap; }
   .hero { top: 96px; }
   .focus { grid-template-columns: 1fr; gap: 112px; }
