@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { createHands } from './gl/hands.js';
 import { createAscii } from './gl/ascii.js';
 import { createNova } from './gl/nova.js';
-import { createFlower } from './gl/flower.js';
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export const span = (p, a, b) => clamp01((p - a) / (b - a));
 const ease = (t) => t * t * (3 - 2 * t);
 
-/* Scroll choreography of the sticky stage, in fractions of its travel. */
-export const CUES = { meet: [0.004, 0.04], hero: [0.047, 0.16], touch: 0.245, novaEnd: 0.612, settle: [0.4285, 0.704], open: [0.474, 0.911], lead: [0.612, 0.773] };
+/* Scroll choreography of the sticky stage, in fractions of its travel. During the last screen height
+   the projects already move in underneath: the stage is blended so that its black is see-through. */
+export const CUES = { meet: [0.0065, 0.065], hero: [0.076, 0.26], touch: 0.397, novaEnd: 0.985 };
 
 /* How the hands wait before any scrolling. turn: how far they are still tilted away;
    reach: how far the index fingers are already stretched; air: pixels between a fingertip and the button. */
@@ -34,8 +34,7 @@ export async function createStage({ canvas, section, text, button, reduced }) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const [hands, ascii] = await Promise.all([createHands(), createAscii(renderer)]);
-  const flower = createFlower();
-  const nova = createNova(flower.texture);
+  const nova = createNova();
 
   /* hands scene */
   const scene = new THREE.Scene();
@@ -92,8 +91,7 @@ export async function createStage({ canvas, section, text, button, reduced }) {
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
     view = ascii.resize(W, H, dpr);
-    const f = nova.resize(W, H, dpr);
-    flower.resize(f.cols, f.rows);
+    nova.resize(W, H, dpr);
     k = Math.min(Math.max(W * 0.172, 112), H * 0.36);
     cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(view.viewH / k / 2 / D));
     cam.aspect = view.viewW / view.viewH;
@@ -144,11 +142,9 @@ export async function createStage({ canvas, section, text, button, reduced }) {
     S.burst = Math.min(1, S.burst + dt * (show.peaked ? SHOW.fall : SHOW.rise));
     if (!show.peaked && S.burst >= SHOW.peak) { show.peaked = true; show.onPeak(); }
     if (!show.cleared && S.burst >= SHOW.clear) { show.cleared = true; show.onClear(); }
-    canvas.style.opacity = 1 - span(S.burst, 0.72, 1);
     if (S.burst >= 1) {
       show.onEnd();
       show = null;
-      canvas.style.opacity = '';
       S.p = progress();
     }
   };
@@ -160,9 +156,11 @@ export async function createStage({ canvas, section, text, button, reduced }) {
 
   const world = (px, py) => [(px - view.viewW / 2) / k, (py - view.viewH / 2) / k];
 
+  let started = false;
   const frame = (now, dt) => {
     const time = now / 1000;
     S.target = progress();
+    if (!started) { started = true; if (S.target >= CUES.novaEnd) S.burst = 1; } // opened further down the page: the supernova is long over
     if (show) runShow(dt);
     else S.p += (S.target - S.p) * (reduced ? 1 : 1 - Math.exp(-dt * 9));
     const p = S.p;
@@ -172,11 +170,13 @@ export async function createStage({ canvas, section, text, button, reduced }) {
     const touched = p >= CUES.touch - 0.002;
     const goal = touched ? Math.max(0.42, scrub) : 0;
     if (show) { /* runs on its own clock */ }
-    else if (reduced) S.burst = touched ? 0.99 : 0; // no explosion, the bloom is simply there
+    else if (reduced) S.burst = 0; // no explosion, the hands fade out
     else if (goal > S.burst) S.burst = Math.min(goal, S.burst + dt * (S.burst < 0.42 ? 0.36 : 1.4));
     else S.burst = Math.max(goal, S.burst - dt * 0.9);
     const e = S.burst;
-    const settle = reduced ? +touched : ease(span(p, ...CUES.settle)) * span(e, 0.4, 0.6);
+    const fade = reduced ? span(p, CUES.touch, 0.62) : span(e, 0.72, 1);
+    canvas.style.opacity = 1 - fade;
+    if (fade >= 1) return { p, e }; // nothing left to draw
     S.intro = Math.min(1, S.intro + dt / 1.9);
     S.mouseOn += (mouse.on - S.mouseOn) * (1 - Math.exp(-dt * 6));
     mouse.sx += (mouse.tx - mouse.sx) * (1 - Math.exp(-dt * 4));
@@ -232,19 +232,13 @@ export async function createStage({ canvas, section, text, button, reduced }) {
 
     nova.lattice.visible = (e > 0 && e < 0.985) || nova.shared.uSpark.value > 0;
     nova.particles.visible = e > 0;
-    if (e > 0) {
-      const open = reduced ? 0.7 : 0.1 + 0.62 * ease(span(p, ...CUES.open));
-      flower.render(renderer, reduced ? 4 : time, open, mouse.sx * S.mouseOn, mouse.sy * S.mouseOn);
-    }
     nova.shared.uTime.value = reduced ? 1 : time;
     nova.shared.uE.value = e;
-    nova.pUni.uSettle.value = settle;
-    nova.pUni.uMouse.value.set(mouse.x, mouse.y, S.mouseOn * settle);
 
     if (nova.lattice.visible) nova.solve(renderer);
     renderer.setRenderTarget(null);
     renderer.render(out, nullCam);
-    return { p, e, settle };
+    return { p, e };
   };
 
   return { frame, play, stop, renderer, state: S };

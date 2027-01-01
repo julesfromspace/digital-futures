@@ -3,8 +3,7 @@ import { inView, stagger } from 'motion';
 import { animate } from 'motion/mini';
 import { createStage, span, CUES } from './stage.js';
 import { createForest } from './gl/forest.js';
-import { createPlusCanvas } from './gl/splat.js';
-import { motifs } from './gl/motifs.js';
+import { gradient } from './gradients.js';
 import { projects } from './content.js';
 import { playSound } from './sound.js';
 import { navBackdrop } from './nav.js';
@@ -12,26 +11,9 @@ import { navBackdrop } from './nav.js';
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---- stage: hands, supernova, bloom ---- */
-const hero = $('#hero'), lead = $('#lead'), meet = $('#meet');
-const words = [];
-(function splitLead() {
-  // wrap each word so the sentence can resolve word by word; the text itself stays intact
-  const walk = (node) => [...node.childNodes].forEach((n) => {
-    if (n.nodeType === 3) {
-      const f = document.createDocumentFragment();
-      n.textContent.split(/( +)/).forEach((w) => {
-        if (!w.trim() || w === ' ') { f.append(w); return; }
-        const s = document.createElement('span'); s.className = 'w'; s.textContent = w; words.push(s); f.append(s);
-      });
-      n.replaceWith(f);
-    } else walk(n);
-  });
-  walk($('h2', lead));
-  words.push($('p', lead));
-})();
-
-const paintText = (p, settle) => {
+/* ---- stage: hands and supernova ---- */
+const hero = $('#hero'), meet = $('#meet');
+const paintText = (p) => {
   const out = span(p, ...CUES.hero);
   hero.style.opacity = 1 - out;
   hero.style.visibility = out >= 1 ? 'hidden' : 'visible';
@@ -39,9 +21,6 @@ const paintText = (p, settle) => {
   const gone = span(p, ...CUES.meet);
   meet.style.opacity = 1 - gone;
   meet.style.visibility = gone >= 1 ? 'hidden' : 'visible';
-  const show = span(p, ...CUES.lead) * (settle > 0 ? 1 : 0);
-  lead.style.visibility = show > 0 ? 'visible' : 'hidden';
-  words.forEach((w, i) => { w.style.opacity = span(show, (i / words.length) * 0.75, (i / words.length) * 0.75 + 0.25); });
 };
 
 const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [...hero.children], button: meet, reduced }).then((stage) => {
@@ -49,9 +28,9 @@ const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [..
   const loop = (now) => {
     if (!on) return;
     requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
     const s = stage.frame(now, dt);
-    paintText(s.p, s.settle);
+    paintText(s.p);
   };
   new IntersectionObserver(([e]) => {
     const was = on; on = e.isIntersecting;
@@ -63,7 +42,6 @@ const ready = createStage({ canvas: $('#stage'), section: $('.stage'), text: [..
   // no WebGL: keep the words, drop the show
   console.warn('Stage unavailable', err);
   document.documentElement.classList.add('no-gl');
-  words.forEach((w) => (w.style.opacity = 1));
 });
 
 /* The button plays the supernova and lands on the projects behind it.
@@ -109,10 +87,10 @@ document.querySelectorAll('.btn').forEach((btn) => btn.addEventListener('pointer
 
 /* ---- projects: a grid of squares, featured ones twice as wide ---- */
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const tiles = projects.map((p) => {
+const tiles = projects.map((p, i) => {
   const shot = el('div', { className: 'shot' });
-  const cv = p.image ? el('img', { src: p.image, alt: '', loading: 'lazy' }) : el('canvas');
-  shot.append(cv);
+  if (p.image) shot.append(el('img', { src: p.image, alt: '', loading: 'lazy' }));
+  else shot.style.background = gradient(i);
   const meta = el('div', { className: 'meta' }, el('b', { textContent: p.title }));
   meta.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 13 13 1M4 1h9v9"/></svg>');
   meta.append(el('span', { className: 't', textContent: p.text }), el('span', { className: 'n', textContent: p.by }), el('span', { className: 'n', textContent: p.year }));
@@ -120,7 +98,6 @@ const tiles = projects.map((p) => {
   if (p.href === '#') a.addEventListener('click', (e) => e.preventDefault());
   const li = el('li', { className: p.featured ? 'featured' : '' }, a);
   $('#project-list').append(li);
-  if (!p.image) createPlusCanvas(cv, [motifs[p.scene]], { cell: (w) => Math.max(3, Math.round(w / 84)), reduced });
   return li;
 });
 // CSS grid places the tiles; this only finds out which ones share a row, to stagger the small ones.
@@ -167,4 +144,6 @@ function showTiles() {
 /* ---- closing landscape ---- */
 try { createForest($('#forest'), { reduced }); } catch (e) { console.warn('Forest unavailable', e); }
 
-navBackdrop(() => $('.stage').getBoundingClientRect().bottom < 80);
+addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('smooth'), 100));
+
+navBackdrop(() => target.getBoundingClientRect().top < 80);

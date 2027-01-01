@@ -21,7 +21,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--black); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { background: var(--black); -webkit-text-size-adjust: 100%; }
+html.smooth { scroll-behavior: smooth; } /* set once loaded, so that a link to the projects opens there instead of scrolling through the stage */
 body { background: var(--black); color: var(--white); font: 400 clamp(1rem, .95rem + .2vw, 1.125rem)/1.2 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 canvas { display: block; }
 a { color: inherit; }
@@ -56,11 +57,13 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .btn:hover::before, .btn:focus-visible::before { border-color: #fff; }
 
 /* stage */
-.stage { height: 570vh; position: relative; }
-.stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.stage { height: 390vh; position: relative; }
+.stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 2; mix-blend-mode: screen; pointer-events: none; } /* black is see-through: the projects move in underneath */
+.stage + .projects { margin-top: -100vh; margin-top: -100svh; }
+.hero, .meet { pointer-events: auto; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* while the supernova hands over to the projects it lies on top of them, black being see-through */
-.stage.over .stage-pin { position: fixed; inset: 0 0 auto; z-index: 5; mix-blend-mode: screen; pointer-events: none; }
+/* started by the button, the supernova stays in place while the page jumps to the projects */
+.stage.over .stage-pin { position: fixed; inset: 0 0 auto; }
 .projects:focus { outline: none; }
 .projects.arriving h2 { animation: arrive 1.3s .1s backwards; }
 @keyframes arrive { from { opacity: 0; } }
@@ -70,9 +73,6 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 .hero p, .lead p { max-width: 37em; color: #c4c4c4; text-wrap: balance; }
 .hero .degree { margin-bottom: calc(12px - clamp(26px, 5.4vh, 56px)); color: var(--white); }
 .meet { position: absolute; left: 50%; top: 65.5%; transform: translate(-50%, -50%); white-space: nowrap; }
-.lead { bottom: clamp(28px, 6vh, 72px); gap: clamp(16px, 2.8vh, 28px); visibility: hidden; }
-.lead h2 { font-size: clamp(2.3rem, min(5vw, 8.6vh), 5rem); max-width: 18.5em; }
-.lead h2 .w { display: inline-block; opacity: 0; }
 
 /* focus */
 .focus { padding: clamp(96px, 15vh, 180px) var(--gut) 0; }
@@ -106,7 +106,7 @@ h1 i, h2 i, .brand i { font-family: var(--accent); font-style: normal; font-weig
 
 /* subpages */
 body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; } /* footer at the foot of the window on short pages */
-.subpage { flex: 1 0 auto; padding: clamp(120px, 20vh, 200px) 0 clamp(80px, 13vh, 160px); }
+.subpage { --top: clamp(120px, 20vh, 200px); flex: 1 0 auto; padding: var(--top) 0 clamp(80px, 13vh, 160px); }
 .subpage h1 { margin: 0 var(--gut); font-size: var(--display); }
 
 /* research page */
@@ -117,6 +117,14 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .pubs a:hover b, .pubs a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
 /* info page */
+.bloom { position: relative; height: 100vh; height: 100svh; min-height: 500px; margin-top: calc(-1 * var(--top)); padding-top: var(--top); overflow: hidden; }
+.bloom canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bloom h1 { position: relative; }
+.lead { bottom: clamp(28px, 6vh, 72px); gap: clamp(16px, 2.8vh, 28px); }
+.lead:not(.ready) { animation: wait 4s steps(1); } /* hidden until src/info.js lets it appear word by word, or after four seconds at the latest */
+@keyframes wait { 0%, 99% { visibility: hidden; } }
+.lead h2 { font-size: clamp(2.3rem, min(5vw, 8.6vh), 5rem); max-width: 18.5em; }
+.lead h2 .w { display: inline-block; }
 .about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 6vw, 112px); margin: clamp(120px, 22vh, 240px) var(--gut); } /* same distance to the illustrations and to the portraits */
 .about p { max-width: 34em; color: var(--gray); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .about .statement { max-width: 17em; color: #fff; font-size: clamp(1.6rem, 2.9vw, 2.75rem); letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
@@ -167,11 +175,13 @@ body:has(> .subpage) { display: flex; flex-direction: column; min-height: 100vh;
 .no-gl .stage { height: auto; }
 .no-gl .stage-pin { position: relative; height: auto; display: grid; gap: 24vh; padding: 26vh var(--gut) 12vh; }
 .no-gl #stage { display: none; }
-.no-gl .hero, .no-gl .lead { position: static; visibility: visible; }
+.no-gl .stage + .projects { margin-top: 0; }
+.no-gl .hero { position: static; visibility: visible; }
 .no-gl .meet { position: relative; align-self: start; left: auto; top: auto; transform: none; justify-self: center; margin-top: -16vh; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .stage { height: 380vh; }
+  html.smooth { scroll-behavior: auto; }
+  .stage { height: 300vh; }
+  .lead:not(.ready) { animation: none; }
   .focus-text article { transition: none; }
 }
